@@ -6082,6 +6082,51 @@ html.wt-route-home .header:not(.scrolled) .menu-btn-bar {
   line-height: 1.7;
 }
 
+.experience-optionals-group + .experience-optionals-group {
+  margin-top: 2rem;
+}
+
+.experience-optionals-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.experience-optional-item {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.experience-optional-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1.25rem;
+}
+
+.experience-optional-title {
+  color: var(--color-text);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.experience-optional-price {
+  color: var(--color-primary);
+  font-size: 0.92rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.experience-optional-desc {
+  margin: 0.35rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
 /* Reveal / motion */
 [data-reveal] {
   opacity: 0;
