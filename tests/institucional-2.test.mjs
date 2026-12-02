@@ -99,7 +99,7 @@ describe("/institucional editorial page", () => {
     assert.doesNotMatch(sitemap, /institucional/);
     const nav = html.slice(html.indexOf('aria-label="Principal"'), html.indexOf("</nav>"));
     assert.match(nav, />Vitrine</);
-    assert.match(nav, />Black</);
+    assert.doesNotMatch(nav, />Black</);
     assert.match(nav, />Expedições em grupo</);
     assert.match(nav, />Como funciona</);
     assert.doesNotMatch(nav, /Sobre nós|Viagem|Equipe|Cuidado|Histórias/);

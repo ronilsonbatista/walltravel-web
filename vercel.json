@@ -44,6 +44,21 @@
       "source": "/viagens/japao-essencial",
       "destination": "/viagens/japao-essencial-sao-paulo",
       "permanent": true
+    },
+    {
+      "source": "/black",
+      "destination": "/vitrine",
+      "permanent": true
+    },
+    {
+      "source": "/black-wall-travel",
+      "destination": "/vitrine",
+      "permanent": true
+    },
+    {
+      "source": "/black/:path*",
+      "destination": "/vitrine",
+      "permanent": true
     }
   ],
   "rewrites": [
