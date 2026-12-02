@@ -205,7 +205,6 @@
       <nav class="nav-menu" id="nav-menu" aria-label="Principal">
         <ul class="nav-menu-list">
           <li><a href="/vitrine" class="nav-link">Vitrine</a></li>
-          <li><a href="/black" class="nav-link nav-link--bwt">Black</a></li>
           <li><a href="/grupos" class="nav-link">Expedições em grupo</a></li>
           <li><a href="/como-funciona" class="nav-link">Como funciona</a></li>
           <li class="nav-cta-item"><a href="#" data-wa-cta data-wa-page-type="HOME" data-wa-context="site" data-wa-placement="nav-cta" target="_blank" rel="noopener" class="nav-cta">Falar com especialista</a></li>
@@ -567,7 +566,6 @@
 
   <!-- Subpages View Containers (Dynamic SPA Views) -->
   <div id="vitrine-view" class="page-view" style="display: none;"></div>
-  <div id="black-view" class="page-view" style="display: none;"></div>
   <div id="category-view" class="page-view" style="display: none;"></div>
   <div id="package-view" class="page-view" style="display: none;"></div>
   <div id="groups-view" class="page-view" style="display: none;"></div>
@@ -1236,6 +1234,14 @@
   <script>
     (function () {
       var path = location.pathname || "/";
+      if (
+        path === "/black" || path === "/black/" ||
+        path === "/black-wall-travel" || path === "/black-wall-travel/" ||
+        path.indexOf("/black/") === 0 || path.indexOf("/black-wall-travel/") === 0
+      ) {
+        try { history.replaceState(null, "", "/vitrine" + location.search + location.hash); } catch (e) {}
+        path = "/vitrine";
+      }
       if (path === "/institucional-2" || path === "/institucional-2/") {
         path = "/institucional";
         try { history.replaceState(null, "", "/institucional" + location.search + location.hash); } catch (e) {}
@@ -1251,7 +1257,6 @@
       if (home) home.style.display = "none";
       function viewIdFor(p) {
         if (p === "/vitrine" || p === "/vitrine/") return "vitrine-view";
-        if (p === "/black" || p === "/black/" || p === "/black-wall-travel" || p === "/black-wall-travel/" || p.indexOf("/black/") === 0 || p.indexOf("/black-wall-travel/") === 0) return "black-view";
         if (p.indexOf("/vitrine/") === 0) return "category-view";
         if (p.indexOf("/pacote/") === 0 || p.indexOf("/viagens/") === 0) return "package-view";
         if (p === "/grupos" || p === "/grupos/" || p.indexOf("/grupos/") === 0) return "groups-view";

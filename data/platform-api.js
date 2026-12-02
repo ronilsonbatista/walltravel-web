@@ -89,7 +89,7 @@ export function publicPackageTags(tags) {
   return (Array.isArray(tags) ? tags : []).filter(isPublicPackageTag);
 }
 
-/** Campaign tags kept for /black after public chips strip bf: and catalog:. */
+/** Campaign bf:* tags stripped from public chips; catalog:black hides from the normal vitrine. */
 export function campaignTags(tags) {
   return (Array.isArray(tags) ? tags : [])
     .map((tag) => String(tag ?? "").trim())
@@ -103,7 +103,7 @@ export function listingTags(pkg) {
   return raw;
 }
 
-/** Offer cards published for November stay on /black and off the normal vitrine. */
+/** Offer cards with catalog:black stay off the normal vitrine until publish flow changes. */
 export function isBlackExclusivePackage(pkg) {
   return listingTags(pkg).some((tag) => String(tag).trim().toLowerCase() === "catalog:black");
 }

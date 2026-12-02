@@ -108,7 +108,7 @@ export const getCategoryBySlug = (slug) =>
 
 // Packages / experiences
 export const getPackages = () => packages;
-/** Normal vitrine. November offer cards stay on /black only. */
+/** Normal vitrine. catalog:black offer cards stay excluded until republish to the vitrine. */
 export const getVitrinePackages = () => packages.filter((pkg) => !isBlackExclusivePackage(pkg));
 export const getPackagesByCategory = (categorySlug) => {
   return getVitrinePackages().filter(
