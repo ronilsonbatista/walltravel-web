@@ -3,6 +3,7 @@
  * Bots that do not execute SPA JS get absolute title/description/image/url.
  */
 
+import { resolveCategoryCover } from "./category-covers.js";
 import {
   INSTITUCIONAL_DESCRIPTION,
   INSTITUCIONAL_OG_IMAGE_PATH,
@@ -200,7 +201,10 @@ function categoryMeta(item, siteOrigin, pathname) {
   return {
     title: formatPageTitle(item.title || item.name || DEFAULT_TITLE),
     description: item.description || DEFAULT_DESCRIPTION,
-    imageUrl: toAbsoluteImageUrl(item.coverImageUrl, siteOrigin),
+    imageUrl: toAbsoluteImageUrl(
+      resolveCategoryCover(item.slug, item.coverImageUrl),
+      siteOrigin,
+    ),
     pageUrl: `${siteOrigin}${pathname}`,
   };
 }
