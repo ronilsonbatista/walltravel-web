@@ -381,6 +381,34 @@ export function mapProduct(apiProduct) {
     campaignTags: campaignTags(rawTags),
     included: Array.isArray(apiProduct.includes) ? apiProduct.includes : [],
     notIncluded: Array.isArray(apiProduct.excludes) ? apiProduct.excludes : [],
+    optionals: Array.isArray(apiProduct.optionals)
+      ? apiProduct.optionals
+          .map((item) => {
+            if (typeof item === "string") {
+              const title = item.trim();
+              return title
+                ? { title, description: null, price: null, category: null }
+                : null;
+            }
+            if (!item || typeof item !== "object") return null;
+            const title = String(item.title ?? "").trim();
+            if (!title) return null;
+            const description =
+              typeof item.description === "string" && item.description.trim()
+                ? item.description.trim()
+                : null;
+            const price =
+              typeof item.price === "string" && item.price.trim()
+                ? item.price.trim()
+                : null;
+            const category =
+              typeof item.category === "string" && item.category.trim()
+                ? item.category.trim()
+                : null;
+            return { title, description, price, category };
+          })
+          .filter(Boolean)
+      : [],
     itinerary: filterPublicItinerary(apiProduct.itinerary).map((d) => ({
       day: d.day,
       title: d.title,

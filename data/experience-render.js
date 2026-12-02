@@ -62,6 +62,7 @@ function experienceSubnav(pkg) {
   }
   if (pkg.gallery?.length) links.push(["#group-gallery", "Galeria"]);
   if (pkg.included?.length || pkg.notIncluded?.length) links.push(["#exp-includes", "Incluso"]);
+  if (pkg.optionals?.length) links.push(["#exp-optionals", "Opcionais"]);
   if (pkg.priceFrom != null || pkg.importantNotes?.length || pkg.originPrices?.length) {
     links.push(["#exp-investment", "Investimento"]);
   }
@@ -259,6 +260,96 @@ function renderExperienceOffer(pkg, esc, price, priceUnitLabel, waHref) {
   </aside>`;
 }
 
+function normalizeOptionals(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const item of raw) {
+    if (typeof item === "string") {
+      const title = item.trim();
+      if (title) out.push({ title, description: null, price: null, category: null });
+      continue;
+    }
+    if (!item || typeof item !== "object") continue;
+    const title = String(item.title ?? "").trim();
+    if (!title) continue;
+    out.push({
+      title,
+      description:
+        typeof item.description === "string" && item.description.trim()
+          ? item.description.trim()
+          : null,
+      price:
+        typeof item.price === "string" && item.price.trim()
+          ? item.price.trim()
+          : null,
+      category:
+        typeof item.category === "string" && item.category.trim()
+          ? item.category.trim()
+          : null,
+    });
+  }
+  return out;
+}
+
+function renderExperienceOptionals(pkg, esc) {
+  const items = normalizeOptionals(pkg.optionals);
+  if (!items.length) return "";
+
+  const groups = [];
+  const byCategory = new Map();
+  for (const item of items) {
+    const label = item.category || "Passeios opcionais";
+    let bucket = byCategory.get(label);
+    if (!bucket) {
+      bucket = [];
+      byCategory.set(label, bucket);
+      groups.push({ label, items: bucket });
+    }
+    bucket.push(item);
+  }
+
+  const renderList = (list) => `<ul class="experience-optionals-list">
+    ${list
+      .map(
+        (item) => `<li class="experience-optional-item">
+          <div class="experience-optional-head">
+            <strong class="experience-optional-title">${esc(item.title)}</strong>
+            ${
+              item.price
+                ? `<span class="experience-optional-price">${esc(item.price)}</span>`
+                : ""
+            }
+          </div>
+          ${
+            item.description
+              ? `<p class="experience-optional-desc">${esc(item.description)}</p>`
+              : ""
+          }
+        </li>`,
+      )
+      .join("")}
+  </ul>`;
+
+  const singleCategory = groups.length === 1;
+  const heading = singleCategory ? groups[0].label : "Passeios opcionais e extras";
+  const body = singleCategory
+    ? renderList(groups[0].items)
+    : groups
+        .map(
+          (group) => `<div class="experience-optionals-group">
+            <h3 class="group-subheading">${esc(group.label)}</h3>
+            ${renderList(group.items)}
+          </div>`,
+        )
+        .join("");
+
+  return `<section class="group-section experience-optionals" id="exp-optionals" data-reveal>
+    <span class="section-tag">Personalize a viagem</span>
+    <h2 class="package-section-title">${esc(heading)}</h2>
+    ${body}
+  </section>`;
+}
+
 function renderExperiencePricing(pkg, esc, priceUnitLabel) {
   const price = formatMoney(pkg.priceFrom, pkg.currency || "BRL");
   const dateLabel = hasFixedDates(pkg)
@@ -405,6 +496,7 @@ export function renderExperienceDetailPage(pkg, category, esc, WA) {
             ${JourneyTimeline({ itinerary: pkg.itinerary, gallery: pkg.gallery }, esc)}
             ${pkg.gallery?.length ? renderTravelGallery(pkg.gallery, pkg.name, esc) : ""}
             ${includesHtml ? `<div id="exp-includes">${includesHtml}</div>` : ""}
+            ${renderExperienceOptionals(pkg, esc)}
             ${renderExperiencePricing(pkg, esc, priceUnitLabel)}
             ${renderExperienceCta(pkg, esc, WA)}
           </div>

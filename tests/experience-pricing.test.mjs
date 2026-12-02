@@ -164,5 +164,54 @@ describe("experience commercial summary", () => {
     assert.match(html, /data-hero-dot=/);
     assert.match(html, /experience-sticky-cta/);
     assert.match(html, /Falar com especialista/);
+    assert.doesNotMatch(html, /id="exp-optionals"/);
+    assert.doesNotMatch(html, /href="#exp-optionals"/);
+  });
+
+  it("renders grouped optionals (passeios opcionais + aluguel de carro) when provided", () => {
+    const esc = (s) => String(s);
+    const html = renderExperienceDetailPage(
+      {
+        slug: "africa-do-sul-garden-route",
+        name: "África do Sul: Kruger, Cidade do Cabo e Garden Route",
+        destination: "África do Sul",
+        duration: "11 noites",
+        description: "Savana no Greater Kruger, Cidade do Cabo e litoral da Garden Route.",
+        priceFrom: 21838.05,
+        included: ["Passagem aérea internacional e voos internos", "11 noites de hospedagem"],
+        notIncluded: ["Passeios opcionais listados separadamente"],
+        optionals: [
+          {
+            category: "Passeios opcionais",
+            title: "Table Mountain (teleférico)",
+            price: "R$ 490,25 por casal",
+            description: "Ingresso de ida e volta para o teleférico na Cidade do Cabo.",
+          },
+          {
+            category: "Aluguel de carro",
+            title: "SUV automático por 7 diárias (Budget)",
+            price: "Personalizável na cotação",
+            description: "Retirada e devolução no Aeroporto da Cidade do Cabo.",
+          },
+        ],
+        gallery: ["/images/a.jpg", "/images/b.jpg"],
+      },
+      { name: "África", slug: "africa" },
+      esc,
+      "5511999999999",
+    );
+
+    assert.match(html, /href="#exp-optionals"/);
+    assert.match(html, /id="exp-optionals"/);
+    assert.match(html, /Passeios opcionais e extras/);
+    assert.match(html, /<h3 class="group-subheading">Passeios opcionais<\/h3>/);
+    assert.match(html, /<h3 class="group-subheading">Aluguel de carro<\/h3>/);
+    assert.match(html, /Table Mountain \(teleférico\)/);
+    assert.match(html, /R\$ 490,25 por casal/);
+    assert.match(html, /SUV automático por 7 diárias \(Budget\)/);
+    const includesAt = html.indexOf('id="exp-includes"');
+    const optionalsAt = html.indexOf('id="exp-optionals"');
+    const investmentAt = html.indexOf('id="exp-investment"');
+    assert.ok(includesAt >= 0 && optionalsAt > includesAt && investmentAt > optionalsAt);
   });
 });
