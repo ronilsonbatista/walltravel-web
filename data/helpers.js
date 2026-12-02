@@ -6,7 +6,7 @@ import {
   isBlackExclusivePackage,
   mapCategory,
   mapProduct,
-  sortPackagesByCadastro,
+  sortPackagesByPrice,
   getPlatformApiBase,
 } from "./platform-api.js";
 import { trackStorefrontEvent } from "./storefront-events.js";
@@ -64,8 +64,8 @@ export async function hydrateStorefront(options = {}) {
 
     const [apiCats, apiProducts] = await listPromise;
     categories = apiCats.map(mapCategory).filter(categoryHasInventory);
-    // Ordem de cadastro: mais recente primeiro (API + client contract).
-    packages = sortPackagesByCadastro(apiProducts.map(mapProduct));
+    // Ordem da vitrine: menor price_from primeiro (API + client contract).
+    packages = sortPackagesByPrice(apiProducts.map(mapProduct));
     source = "platform";
     hydrateError = null;
     trackStorefrontEvent("storefront_api_ok", {
@@ -81,7 +81,7 @@ export async function hydrateStorefront(options = {}) {
         const idx = packages.findIndex((p) => p.slug === prefetchSlug);
         if (idx >= 0) packages[idx] = { ...packages[idx], ...mapped };
         else packages.push(mapped);
-        packages = sortPackagesByCadastro(packages);
+        packages = sortPackagesByPrice(packages);
       }
     }
 
