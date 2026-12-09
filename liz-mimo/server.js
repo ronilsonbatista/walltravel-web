@@ -3,6 +3,7 @@
 const crypto = require("crypto");
 const path = require("path");
 const express = require("express");
+const QRCode = require("qrcode");
 
 const PORT = Number(process.env.PORT) || 3847;
 const PIX_KEY = (process.env.PIX_KEY || "").trim();
@@ -23,7 +24,9 @@ const PUBLIC_BASE_URL = (
 
 const STATUS_TTL_MS = 2 * 60 * 60 * 1000;
 const CHECKOUT_WINDOW_MS = 60_000;
-const CHECKOUT_MAX_PER_WINDOW = 8;
+const CHECKOUT_MAX_PER_SOCKET = 6;
+const CHECKOUT_MAX_GLOBAL = 20;
+const MAX_PENDING_CHARGES = 40;
 
 /** @type {{ token: string, expiresAtMs: number } | null} */
 let cachedToken = null;
@@ -32,9 +35,13 @@ let cachedToken = null;
 const paymentStatus = new Map();
 /** @type {Map<string, { count: number, resetAt: number }>} */
 const checkoutHits = new Map();
+/** @type {{ count: number, resetAt: number }} */
+let globalCheckoutHits = { count: 0, resetAt: 0 };
 
 const app = express();
 app.disable("x-powered-by");
+// Cursor/hosting sits one hop in front; req.ip then uses the trusted hop (not leftmost spoofable XFF).
+app.set("trust proxy", 1);
 app.use(express.json({ limit: "32kb" }));
 app.use(express.static(path.join(__dirname, "public"), { index: false }));
 
@@ -71,22 +78,38 @@ function timingSafeEqualString(a, b) {
   return crypto.timingSafeEqual(left, right);
 }
 
-function clientIp(req) {
-  const forwarded = String(req.get("x-forwarded-for") || "")
-    .split(",")[0]
-    .trim();
-  return forwarded || req.socket.remoteAddress || "unknown";
+/** Prefer Express req.ip with trust proxy=1 (trusted hop). Never use leftmost XFF raw. */
+function socketKey(req) {
+  return req.ip || req.socket?.remoteAddress || "unknown";
 }
 
-function allowCheckout(ip) {
+function countPendingCharges() {
+  let n = 0;
+  for (const row of paymentStatus.values()) {
+    if (row?.status && row.status !== "completed") n += 1;
+  }
+  return n;
+}
+
+function allowCheckout(req) {
   const now = Date.now();
-  let entry = checkoutHits.get(ip);
+  if (globalCheckoutHits.resetAt <= now) {
+    globalCheckoutHits = { count: 0, resetAt: now + CHECKOUT_WINDOW_MS };
+  }
+  globalCheckoutHits.count += 1;
+  if (globalCheckoutHits.count > CHECKOUT_MAX_GLOBAL) return false;
+
+  const key = socketKey(req);
+  let entry = checkoutHits.get(key);
   if (!entry || entry.resetAt <= now) {
     entry = { count: 0, resetAt: now + CHECKOUT_WINDOW_MS };
-    checkoutHits.set(ip, entry);
+    checkoutHits.set(key, entry);
   }
   entry.count += 1;
-  return entry.count <= CHECKOUT_MAX_PER_WINDOW;
+  if (entry.count > CHECKOUT_MAX_PER_SOCKET) return false;
+
+  if (countPendingCharges() >= MAX_PENDING_CHARGES) return false;
+  return true;
 }
 
 function pruneMaps() {
@@ -99,6 +122,15 @@ function pruneMaps() {
   for (const [ip, row] of checkoutHits) {
     if (!row?.resetAt || row.resetAt <= now) checkoutHits.delete(ip);
   }
+}
+
+async function pixQrDataUrl(pixPayload) {
+  return QRCode.toDataURL(String(pixPayload || ""), {
+    errorCorrectionLevel: "M",
+    margin: 2,
+    width: 200,
+    type: "image/png",
+  });
 }
 
 setInterval(pruneMaps, 5 * 60 * 1000).unref?.();
@@ -203,7 +235,7 @@ app.get("/api/config", (_req, res) => {
 
 app.post("/api/checkout", async (req, res) => {
   try {
-    if (!allowCheckout(clientIp(req))) {
+    if (!allowCheckout(req)) {
       return res.status(429).json({
         error: "Muitas tentativas. Espere um minuto e tente de novo.",
       });
@@ -264,17 +296,22 @@ app.post("/api/checkout", async (req, res) => {
         webhookUrl,
       });
 
+      const pollToken = crypto.randomBytes(24).toString("hex");
       paymentStatus.set(result.identifier, {
         status: "pending",
         amount: rounded,
+        pollToken,
         updatedAt: Date.now(),
       });
+
+      const qrDataUrl = await pixQrDataUrl(result.pix_code);
 
       return res.json({
         mode: "syncpay",
         pixCode: result.pix_code,
+        qrDataUrl,
         identifier: result.identifier,
-        amount: rounded,
+        pollToken,
         amountFormatted: formatBrl(rounded),
         instructions:
           "Abra o app do seu banco, escolha Pix → Pix Copia e Cola, cole o código e confirme o pagamento.",
@@ -282,10 +319,11 @@ app.post("/api/checkout", async (req, res) => {
     }
 
     if (mode === "pix") {
+      const qrDataUrl = await pixQrDataUrl(PIX_KEY);
       return res.json({
         mode: "pix",
         pixKey: PIX_KEY,
-        amount: rounded,
+        qrDataUrl,
         amountFormatted: formatBrl(rounded),
         instructions:
           "Abra o app do seu banco, escolha Pix → Transferir/Copiar e cola, cole a chave e confirme o valor.",
@@ -319,25 +357,26 @@ app.post("/api/checkout", async (req, res) => {
 
 app.get("/api/status/:identifier", async (req, res) => {
   const identifier = String(req.params.identifier || "").slice(0, 80);
+  const pollToken = String(req.query.t || "");
   if (!identifier) {
     return res.status(400).json({ error: "identifier obrigatório" });
   }
 
   const local = paymentStatus.get(identifier);
-  if (!local) {
+  if (
+    !local ||
+    !local.pollToken ||
+    !timingSafeEqualString(pollToken, local.pollToken)
+  ) {
     return res.status(404).json({ error: "cobrança não encontrada" });
   }
 
   if (local.status === "completed") {
-    return res.json({ identifier, status: "completed", amount: local.amount });
+    return res.json({ status: "completed" });
   }
 
   if (!hasSyncPay()) {
-    return res.json({
-      identifier,
-      status: local.status || "unknown",
-      amount: local.amount,
-    });
+    return res.json({ status: local.status || "unknown" });
   }
 
   try {
@@ -345,31 +384,16 @@ app.get("/api/status/:identifier", async (req, res) => {
     const status = String(
       data.status || data?.transaction?.status || local.status || "pending"
     ).toLowerCase();
-    if (status === "completed") {
-      paymentStatus.set(identifier, {
-        status: "completed",
-        amount: local.amount ?? data.amount,
-        updatedAt: Date.now(),
-      });
-    } else {
-      paymentStatus.set(identifier, {
-        ...local,
-        status,
-        updatedAt: Date.now(),
-      });
-    }
-    return res.json({
-      identifier,
+    paymentStatus.set(identifier, {
+      ...local,
       status,
-      amount: local.amount ?? data.amount,
+      amount: local.amount,
+      updatedAt: Date.now(),
     });
+    return res.json({ status });
   } catch (err) {
     console.error("status_failed", err?.message || err);
-    return res.json({
-      identifier,
-      status: local.status || "pending",
-      amount: local.amount,
-    });
+    return res.json({ status: local.status || "pending" });
   }
 });
 

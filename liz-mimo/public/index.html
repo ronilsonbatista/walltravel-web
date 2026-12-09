@@ -44,12 +44,11 @@
         <div class="banner" id="setupBanner" hidden></div>
 
         <p class="lead" id="formTitle">
-          <strong>Eu vejo, eu lembro</strong> e guardo um carinho especial pra
-          quem esteve comigo.
+          <strong>Hoje é meu aniversário</strong> — se quiser, manda um mimo no
+          valor que couber pra você.
         </p>
         <p class="desire">
-          Sem valor mínimo. Um carinho seu já te coloca na listinha de quem fez
-          o meu aniversário mais doce.
+          Sem valor mínimo. Pix direto. Obrigada por celebrar comigo.
         </p>
 
         <form id="mimoForm" novalidate>
@@ -80,30 +79,30 @@
             <button type="button" data-amount="100">100</button>
           </div>
 
-          <ul class="rewards" aria-label="O que você ganha ao mimar">
-            <li>Seu nome fica marcado entre quem celebrou comigo</li>
-            <li>Prioridade de carinho e resposta nesse dia</li>
-            <li>Surpresinha de agradecimento pra quem mima de verdade</li>
+          <ul class="rewards" aria-label="Sobre este mimo">
+            <li>Valor livre — você escolhe o tamanho do carinho</li>
+            <li>Pagamento via Pix na hora</li>
+            <li>Só uma forma simples de celebrar o dia</li>
           </ul>
 
           <div class="field">
             <label for="name"
               >Como eu devo te chamar
-              <span class="hint">(pra eu lembrar de você)</span></label
+              <span class="hint">(opcional)</span></label
             >
             <input id="name" name="name" maxlength="80" autocomplete="name" />
           </div>
 
           <div class="field">
             <label for="message"
-              >Mensagem pra mim <span class="hint">(opcional)</span></label
+              >Mensagem <span class="hint">(opcional)</span></label
             >
             <textarea
               id="message"
               name="message"
               rows="3"
               maxlength="280"
-              placeholder="Escreve um beijo, um desejo… eu leio tudo"
+              placeholder="Se quiser deixar um recado junto do mimo"
             ></textarea>
           </div>
 
@@ -125,16 +124,19 @@
           </div>
           <p class="hint" id="pixAmountHint" hidden></p>
           <p class="hint" id="payWait" hidden>
-            Paga o Pix e fica tranquilo: assim que confirmar, eu te levo pro
-            obrigada — e seu lugar na festa fica garantido.
+            Depois de pagar o Pix, você pode seguir pra tela de obrigada.
           </p>
           <a class="paid-link" id="paidLink" href="/sucesso.html" hidden
-            >Já paguei — quero meu carinho</a
+            >Já paguei</a
           >
         </div>
       </section>
 
-      <p class="foot">Pix seguro · só quem mima entra na listinha de hoje 🥳</p>
+      <p class="foot disclaimer">
+        Esta página só processa o Pix do mimo. Qualquer carinho, resposta ou
+        agradecimento pessoal fica fora do app, com a organizadora da campanha.
+      </p>
+      <p class="foot">Pix · aniversário da Liz 🥳</p>
     </main>
     <script src="/app.js" defer></script>
   </body>

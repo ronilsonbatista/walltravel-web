@@ -454,6 +454,13 @@ body {
   animation: rise 0.8s ease 0.16s both;
 }
 
+.foot.disclaimer {
+  margin-top: 1.6rem;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  opacity: 0.9;
+}
+
 .success-card {
   text-align: center;
   padding: 2rem 1.25rem;

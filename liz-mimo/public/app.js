@@ -60,12 +60,17 @@
     }
   }
 
-  function startPolling(identifier) {
+  function startPolling(identifier, pollToken) {
     stopPolling();
-    if (!identifier) return;
+    if (!identifier || !pollToken) return;
     pollTimer = setInterval(async () => {
       try {
-        const res = await fetch(`/api/status/${encodeURIComponent(identifier)}`);
+        const res = await fetch(
+          `/api/status/${encodeURIComponent(identifier)}?t=${encodeURIComponent(
+            pollToken
+          )}`
+        );
+        if (!res.ok) return;
         const data = await res.json();
         if (data.status === "completed") {
           stopPolling();
@@ -81,8 +86,10 @@
     title,
     copy,
     pixPayload,
+    qrDataUrl,
     amountLabel,
     watchIdentifier,
+    pollToken,
     isCopyPasteCode,
   }) {
     nextStep.hidden = false;
@@ -100,11 +107,14 @@
           : `Confirme o valor de ${amountLabel} no app do banco.`
         : "";
 
-      if (isCopyPasteCode) {
+      if (isCopyPasteCode && qrDataUrl && qrDataUrl.startsWith("data:image/")) {
         qrWrap.hidden = false;
-        qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=8&data=${encodeURIComponent(
-          pixPayload
-        )}`;
+        qrImage.src = qrDataUrl;
+        payWait.hidden = false;
+        paidLink.hidden = false;
+      } else if (isCopyPasteCode) {
+        qrWrap.hidden = true;
+        qrImage.removeAttribute("src");
         payWait.hidden = false;
         paidLink.hidden = false;
       } else {
@@ -121,7 +131,7 @@
       paidLink.hidden = true;
     }
 
-    if (watchIdentifier) startPolling(watchIdentifier);
+    if (watchIdentifier && pollToken) startPolling(watchIdentifier, pollToken);
     else stopPolling();
 
     nextStep.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -234,8 +244,10 @@
           title: "Fecha o Pix e garante seu lugar 🎂",
           copy: data.instructions,
           pixPayload: data.pixCode,
+          qrDataUrl: data.qrDataUrl,
           amountLabel: data.amountFormatted || formatBrl(amount),
           watchIdentifier: data.identifier,
+          pollToken: data.pollToken,
           isCopyPasteCode: true,
         });
         return;
@@ -247,6 +259,7 @@
           title: "Fecha o Pix e garante seu lugar 🎂",
           copy: data.instructions,
           pixPayload: data.pixKey,
+          qrDataUrl: data.qrDataUrl,
           amountLabel: data.amountFormatted || formatBrl(amount),
           isCopyPasteCode: false,
         });
