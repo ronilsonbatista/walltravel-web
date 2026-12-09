@@ -360,8 +360,12 @@ app.get("/healthz", (_req, res) => {
   res.json({ ok: true, mode: paymentMode() });
 });
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(
-    `liz-mimo listening on http://127.0.0.1:${PORT} mode=${paymentMode()}`
-  );
-});
+if (require.main === module) {
+  app.listen(PORT, "0.0.0.0", () => {
+    console.log(
+      `liz-mimo listening on http://127.0.0.1:${PORT} mode=${paymentMode()}`
+    );
+  });
+}
+
+module.exports = app;
