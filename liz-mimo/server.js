@@ -1,5 +1,6 @@
 "use strict";
 
+const crypto = require("crypto");
 const path = require("path");
 const express = require("express");
 
@@ -12,27 +13,30 @@ const CAMPAIGN_YEAR = process.env.CAMPAIGN_YEAR || "2027";
 const SYNCPAY_BASE =
   process.env.SYNCPAY_API_BASE ||
   "https://api.syncpayments.com.br/api/partner/v1";
+/** Canonical public origin for webhook callbacks — never from request Origin. */
+const PUBLIC_BASE_URL = (
+  process.env.PUBLIC_BASE_URL ||
+  "https://liz-mimo.apps.grok.bot"
+)
+  .trim()
+  .replace(/\/$/, "");
+
+const STATUS_TTL_MS = 2 * 60 * 60 * 1000;
+const CHECKOUT_WINDOW_MS = 60_000;
+const CHECKOUT_MAX_PER_WINDOW = 8;
 
 /** @type {{ token: string, expiresAtMs: number } | null} */
 let cachedToken = null;
 
 /** In-memory status for webhook → UI polling (no DB). */
 const paymentStatus = new Map();
+/** @type {Map<string, { count: number, resetAt: number }>} */
+const checkoutHits = new Map();
 
 const app = express();
 app.disable("x-powered-by");
-app.use(express.json({ limit: "64kb" }));
+app.use(express.json({ limit: "32kb" }));
 app.use(express.static(path.join(__dirname, "public"), { index: false }));
-
-function publicBaseUrl(req) {
-  // Prefer Origin / Referer for absolute links shown to users; never trust
-  // Host alone for browser-facing redirects when behind Cursor hosting.
-  const origin = req.get("origin");
-  if (origin && /^https?:\/\//i.test(origin)) return origin.replace(/\/$/, "");
-  const proto = req.get("x-forwarded-proto") || req.protocol || "https";
-  const host = req.get("x-forwarded-host") || req.get("host");
-  return `${proto}://${host}`;
-}
 
 function hasSyncPay() {
   return Boolean(SYNCPAY_CLIENT_ID && SYNCPAY_CLIENT_SECRET);
@@ -50,6 +54,54 @@ function formatBrl(amount) {
     currency: "BRL",
   });
 }
+
+function webhookToken() {
+  if (!SYNCPAY_CLIENT_SECRET) return "";
+  return crypto
+    .createHmac("sha256", SYNCPAY_CLIENT_SECRET)
+    .update("liz-mimo-webhook-v1")
+    .digest("hex")
+    .slice(0, 32);
+}
+
+function timingSafeEqualString(a, b) {
+  const left = Buffer.from(String(a || ""), "utf8");
+  const right = Buffer.from(String(b || ""), "utf8");
+  if (left.length !== right.length) return false;
+  return crypto.timingSafeEqual(left, right);
+}
+
+function clientIp(req) {
+  const forwarded = String(req.get("x-forwarded-for") || "")
+    .split(",")[0]
+    .trim();
+  return forwarded || req.socket.remoteAddress || "unknown";
+}
+
+function allowCheckout(ip) {
+  const now = Date.now();
+  let entry = checkoutHits.get(ip);
+  if (!entry || entry.resetAt <= now) {
+    entry = { count: 0, resetAt: now + CHECKOUT_WINDOW_MS };
+    checkoutHits.set(ip, entry);
+  }
+  entry.count += 1;
+  return entry.count <= CHECKOUT_MAX_PER_WINDOW;
+}
+
+function pruneMaps() {
+  const now = Date.now();
+  for (const [id, row] of paymentStatus) {
+    if (!row?.updatedAt || now - row.updatedAt > STATUS_TTL_MS) {
+      paymentStatus.delete(id);
+    }
+  }
+  for (const [ip, row] of checkoutHits) {
+    if (!row?.resetAt || row.resetAt <= now) checkoutHits.delete(ip);
+  }
+}
+
+setInterval(pruneMaps, 5 * 60 * 1000).unref?.();
 
 async function getSyncPayToken() {
   const now = Date.now();
@@ -86,19 +138,10 @@ async function getSyncPayToken() {
   return cachedToken.token;
 }
 
-async function createSyncPayCashIn({
-  amount,
-  description,
-  webhookUrl,
-  client,
-}) {
+async function createSyncPayCashIn({ amount, description, webhookUrl }) {
   const token = await getSyncPayToken();
-  const body = {
-    amount,
-    description,
-  };
+  const body = { amount, description };
   if (webhookUrl) body.webhook_url = webhookUrl;
-  if (client) body.client = client;
 
   const res = await fetch(`${SYNCPAY_BASE}/cash-in`, {
     method: "POST",
@@ -124,6 +167,24 @@ async function createSyncPayCashIn({
   return data;
 }
 
+async function fetchSyncPayStatus(identifier) {
+  const token = await getSyncPayToken();
+  const apiRes = await fetch(`${SYNCPAY_BASE}/transaction/${identifier}`, {
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
+  const data = await apiRes.json().catch(() => ({}));
+  if (!apiRes.ok) {
+    const err = new Error(`syncpay_status_failed: HTTP ${apiRes.status}`);
+    err.status = apiRes.status;
+    err.payload = data;
+    throw err;
+  }
+  return data;
+}
+
 app.get("/api/config", (_req, res) => {
   const mode = paymentMode();
   res.json({
@@ -132,7 +193,6 @@ app.get("/api/config", (_req, res) => {
     campaignYear: CAMPAIGN_YEAR,
     hasSyncPay: hasSyncPay(),
     hasPix: Boolean(PIX_KEY),
-    // SyncPay platform minimum for cash-in (docs: 1.00 BRL).
     minAmount: mode === "syncpay" ? 1 : 0,
     sampleNotice:
       mode === "setup"
@@ -143,6 +203,12 @@ app.get("/api/config", (_req, res) => {
 
 app.post("/api/checkout", async (req, res) => {
   try {
+    if (!allowCheckout(clientIp(req))) {
+      return res.status(429).json({
+        error: "Muitas tentativas. Espere um minuto e tente de novo.",
+      });
+    }
+
     const amountRaw = req.body?.amount;
     const amount = Number(
       String(amountRaw ?? "")
@@ -152,16 +218,6 @@ app.post("/api/checkout", async (req, res) => {
     const payerName = String(req.body?.name || "")
       .trim()
       .slice(0, 80);
-    const payerEmail = String(req.body?.email || "")
-      .trim()
-      .toLowerCase()
-      .slice(0, 120);
-    const payerDocument = String(req.body?.document || "")
-      .replace(/\D/g, "")
-      .slice(0, 14);
-    const payerPhone = String(req.body?.phone || "")
-      .replace(/\D/g, "")
-      .slice(0, 11);
     const message = String(req.body?.message || "")
       .trim()
       .slice(0, 280);
@@ -182,7 +238,6 @@ app.post("/api/checkout", async (req, res) => {
     const rounded = Math.round(amount * 100) / 100;
 
     if (mode === "syncpay") {
-      // SyncPay cash-in minimum is R$1.00 (platform rule).
       if (rounded < 1) {
         return res.status(400).json({
           error: "No SyncPay o valor mínimo da cobrança Pix é R$ 1,00.",
@@ -196,22 +251,17 @@ app.post("/api/checkout", async (req, res) => {
       if (message) descriptionBits.push(message);
       const description = descriptionBits.join(" — ").slice(0, 200);
 
-      /** @type {{ name: string, email: string, document?: string, phone?: string } | null} */
-      let client = null;
-      if (payerName && payerEmail) {
-        client = { name: payerName, email: payerEmail };
-        if (payerDocument) client.document = payerDocument;
-        if (payerPhone.length >= 10) client.phone = payerPhone;
-      }
-
-      const base = publicBaseUrl(req);
-      const webhookUrl = `${base}/api/webhooks/syncpay`;
+      const token = webhookToken();
+      const webhookUrl = token
+        ? `${PUBLIC_BASE_URL}/api/webhooks/syncpay?token=${encodeURIComponent(
+            token
+          )}`
+        : undefined;
 
       const result = await createSyncPayCashIn({
         amount: rounded,
         description,
         webhookUrl,
-        client,
       });
 
       paymentStatus.set(result.identifier, {
@@ -249,7 +299,7 @@ app.post("/api/checkout", async (req, res) => {
       amount: rounded,
     });
   } catch (err) {
-    console.error("checkout_failed", err?.message || err, err?.payload || "");
+    console.error("checkout_failed", err?.message || err);
     const action = err?.payload?.action;
     let error =
       "Não foi possível iniciar o pagamento. Tente de novo em instantes.";
@@ -274,73 +324,103 @@ app.get("/api/status/:identifier", async (req, res) => {
   }
 
   const local = paymentStatus.get(identifier);
-  if (local?.status === "completed") {
+  if (!local) {
+    return res.status(404).json({ error: "cobrança não encontrada" });
+  }
+
+  if (local.status === "completed") {
     return res.json({ identifier, status: "completed", amount: local.amount });
   }
 
   if (!hasSyncPay()) {
     return res.json({
       identifier,
-      status: local?.status || "unknown",
-      amount: local?.amount,
+      status: local.status || "unknown",
+      amount: local.amount,
     });
   }
 
   try {
-    const token = await getSyncPayToken();
-    const apiRes = await fetch(`${SYNCPAY_BASE}/transaction/${identifier}`, {
-      headers: {
-        Accept: "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-    });
-    const data = await apiRes.json().catch(() => ({}));
-    const status =
-      data.status || data?.transaction?.status || local?.status || "pending";
+    const data = await fetchSyncPayStatus(identifier);
+    const status = String(
+      data.status || data?.transaction?.status || local.status || "pending"
+    ).toLowerCase();
     if (status === "completed") {
       paymentStatus.set(identifier, {
         status: "completed",
-        amount: local?.amount ?? data.amount,
+        amount: local.amount ?? data.amount,
+        updatedAt: Date.now(),
+      });
+    } else {
+      paymentStatus.set(identifier, {
+        ...local,
+        status,
         updatedAt: Date.now(),
       });
     }
     return res.json({
       identifier,
       status,
-      amount: local?.amount ?? data.amount,
+      amount: local.amount ?? data.amount,
     });
   } catch (err) {
     console.error("status_failed", err?.message || err);
     return res.json({
       identifier,
-      status: local?.status || "pending",
-      amount: local?.amount,
+      status: local.status || "pending",
+      amount: local.amount,
     });
   }
 });
 
-app.post("/api/webhooks/syncpay", (req, res) => {
+app.post("/api/webhooks/syncpay", async (req, res) => {
   try {
+    const expected = webhookToken();
+    const provided = String(req.query.token || req.get("x-webhook-token") || "");
+    if (!expected || !timingSafeEqualString(provided, expected)) {
+      return res.status(401).json({ ok: false });
+    }
+
     const body = req.body || {};
-    const identifier =
+    const identifier = String(
       body.id ||
-      body.identifier ||
-      body.reference_id ||
-      body?.data?.id ||
-      body?.data?.identifier;
-    const status = String(
+        body.identifier ||
+        body.reference_id ||
+        body?.data?.id ||
+        body?.data?.identifier ||
+        ""
+    ).slice(0, 80);
+
+    if (!identifier || !paymentStatus.has(identifier)) {
+      // Do not let strangers seed the status map.
+      return res.status(200).json({ ok: true });
+    }
+
+    let status = String(
       body.status || body?.data?.status || ""
     ).toLowerCase();
 
-    if (identifier && status) {
+    // Never trust "completed" from the wire alone — confirm with SyncPay.
+    if (status === "completed" && hasSyncPay()) {
+      try {
+        const data = await fetchSyncPayStatus(identifier);
+        status = String(
+          data.status || data?.transaction?.status || ""
+        ).toLowerCase();
+      } catch (err) {
+        console.error("webhook_verify_failed", err?.message || err);
+        return res.status(200).json({ ok: true });
+      }
+    }
+
+    if (status) {
       const prev = paymentStatus.get(identifier) || {};
-      paymentStatus.set(String(identifier), {
+      paymentStatus.set(identifier, {
         status,
         amount: prev.amount ?? body.amount ?? body.final_amount,
         updatedAt: Date.now(),
       });
     }
-    // Always acknowledge so SyncPay does not retry aggressively.
     res.status(200).json({ ok: true });
   } catch (err) {
     console.error("webhook_failed", err?.message || err);
