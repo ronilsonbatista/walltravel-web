@@ -96,7 +96,8 @@ body {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -2.4rem;
+  /* Hang fully below the photo so overlays on the image stay readable */
+  bottom: -5.4rem;
   z-index: 2;
   padding: 0 1.1rem 0;
   text-align: center;
@@ -161,7 +162,7 @@ body {
 .content {
   width: min(560px, calc(100% - 2rem));
   margin: 0 auto;
-  padding: 3.1rem 0 0;
+  padding: 6.1rem 0 0;
   animation: rise 0.8s ease 0.08s both;
 }
 
