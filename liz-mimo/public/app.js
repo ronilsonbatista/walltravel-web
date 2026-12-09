@@ -167,11 +167,11 @@
       if (config.mode === "syncpay") {
         submitBtn.textContent = "Quero mimar a Liz agora";
         amountHint.textContent =
-          "Escolhe o valor do seu gesto. No Pix, a partir de R$ 1,00.";
+          "Escolhe o tamanho do seu carinho. No Pix, a partir de R$ 1,00.";
       } else if (config.mode === "pix") {
         submitBtn.textContent = "Continuar com Pix e entrar na lista";
         amountHint.textContent =
-          "Valor livre — o carinho que couber no seu dia.";
+          "Escolhe o tamanho do seu carinho — o que couber no seu dia.";
       } else {
         submitBtn.textContent = "Quero mimar a Liz agora";
       }
