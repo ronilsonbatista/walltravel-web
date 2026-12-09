@@ -83,15 +83,14 @@ body::before {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 62%;
+  height: 28%;
   z-index: 1;
   pointer-events: none;
   background: linear-gradient(
     180deg,
     rgba(28, 20, 24, 0) 0%,
-    rgba(28, 20, 24, 0.18) 28%,
-    rgba(28, 20, 24, 0.55) 58%,
-    rgba(232, 221, 224, 0.88) 86%,
+    rgba(28, 20, 24, 0.35) 42%,
+    rgba(232, 221, 224, 0.92) 82%,
     #e8dde0 100%
   );
 }
