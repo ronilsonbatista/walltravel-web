@@ -1,17 +1,17 @@
 :root {
   --ink: #1c1418;
   --ink-soft: #4a3a42;
-  --blush: #c46b7a;
-  --blush-deep: #9a4454;
-  --petal: #f3e4e7;
+  --blush: #d45a8a;
+  --blush-deep: #b03d6a;
+  --petal: #f7e4ec;
   --mist: #f8f3f4;
   --line: rgba(28, 20, 24, 0.12);
-  --glow: rgba(196, 107, 122, 0.28);
+  --glow: rgba(212, 90, 138, 0.3);
   --ok: #2f6b4f;
   --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
   --font-body: "Outfit", "Segoe UI", sans-serif;
   --radius: 18px;
-  --shadow: 0 24px 60px rgba(28, 20, 24, 0.12);
+  --shadow: 0 24px 60px rgba(28, 20, 24, 0.14);
 }
 
 *,
@@ -51,20 +51,68 @@ body::before {
   z-index: 1;
   width: min(560px, calc(100% - 2rem));
   margin: 0 auto;
-  padding: clamp(2.5rem, 8vh, 4.5rem) 0 3rem;
+  padding: clamp(1.25rem, 4vh, 2.5rem) 0 3rem;
 }
 
-.brand {
+.hero {
   text-align: center;
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.35rem;
   animation: rise 0.7s ease both;
+}
+
+.hero-frame {
+  position: relative;
+  width: 100%;
+  margin: 0 0 1.1rem;
+  border-radius: calc(var(--radius) + 4px);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  isolation: isolate;
+}
+
+.hero-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.float-emoji {
+  position: absolute;
+  font-size: 1.35rem;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+  animation: drift 4.5s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.float-emoji.e1 {
+  top: 4.5%;
+  left: 5%;
+  animation-delay: 0s;
+}
+
+.float-emoji.e2 {
+  top: 8%;
+  right: 7%;
+  font-size: 1.1rem;
+  animation-delay: 0.8s;
+}
+
+.float-emoji.e3 {
+  bottom: 10%;
+  left: 8%;
+  font-size: 1.2rem;
+  animation-delay: 1.4s;
 }
 
 .brand-mark {
   display: inline-block;
   font-family: var(--font-display);
   font-weight: 560;
-  font-size: clamp(3.2rem, 12vw, 4.6rem);
+  font-size: clamp(2.6rem, 10vw, 3.8rem);
   letter-spacing: -0.03em;
   line-height: 0.95;
   color: var(--ink);
@@ -72,7 +120,7 @@ body::before {
 }
 
 .brand-sub {
-  margin: 0.85rem 0 0;
+  margin: 0.65rem 0 0;
   font-size: 0.95rem;
   color: var(--ink-soft);
   letter-spacing: 0.02em;
@@ -89,10 +137,49 @@ body::before {
 }
 
 .lead {
-  margin: 0 0 1.25rem;
-  font-size: 1.02rem;
+  margin: 0 0 0.65rem;
+  font-size: 1.05rem;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.4;
+}
+
+.lead strong {
+  color: var(--blush-deep);
+  font-weight: 600;
+}
+
+.desire {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
   color: var(--ink-soft);
   text-align: center;
+}
+
+.rewards {
+  list-style: none;
+  margin: 0 0 1.25rem;
+  padding: 0.85rem 1rem;
+  border-radius: 14px;
+  background: rgba(212, 90, 138, 0.07);
+  border: 1px solid rgba(176, 61, 106, 0.16);
+}
+
+.rewards li {
+  position: relative;
+  padding-left: 1.15rem;
+  margin: 0.35rem 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.rewards li::before {
+  content: "♡";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--blush-deep);
+  font-size: 0.85rem;
 }
 
 .field {
@@ -349,6 +436,9 @@ body::before {
   height: 64px;
   margin: 0 auto 1rem;
   border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
   background: radial-gradient(circle at 30% 30%, #f7d5db, var(--blush));
   box-shadow: 0 10px 30px var(--glow);
   animation: pulse 2.4s ease-in-out infinite;
@@ -392,6 +482,16 @@ body::before {
   }
   50% {
     transform: scale(1.05);
+  }
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
   }
 }
 

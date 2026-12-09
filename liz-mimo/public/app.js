@@ -166,15 +166,15 @@
         setupBanner.hidden = true;
       }
       if (config.mode === "syncpay") {
-        submitBtn.textContent = "Gerar Pix";
+        submitBtn.textContent = "Quero mimar a Liz agora";
         amountHint.textContent =
-          "Valor livre. Cobrança Pix SyncPay a partir de R$ 1,00.";
+          "Escolhe o valor do seu gesto. No Pix, a partir de R$ 1,00.";
       } else if (config.mode === "pix") {
-        submitBtn.textContent = "Continuar com Pix";
+        submitBtn.textContent = "Continuar com Pix e entrar na lista";
         amountHint.textContent =
-          "Valor livre — digite o que fizer sentido pra você.";
+          "Valor livre — o carinho que couber no seu dia.";
       } else {
-        submitBtn.textContent = "Continuar";
+        submitBtn.textContent = "Quero mimar a Liz agora";
       }
     } catch {
       setupBanner.hidden = false;
@@ -233,7 +233,7 @@
       if (data.mode === "syncpay" && data.pixCode) {
         setStatus("");
         openNextStep({
-          title: "Pague com Pix",
+          title: "Fecha o Pix e garante seu lugar 🎂",
           copy: data.instructions,
           pixPayload: data.pixCode,
           amountLabel: data.amountFormatted || formatBrl(amount),
@@ -246,7 +246,7 @@
       if (data.mode === "pix" && data.pixKey) {
         setStatus("");
         openNextStep({
-          title: "Pague com Pix",
+          title: "Fecha o Pix e garante seu lugar 🎂",
           copy: data.instructions,
           pixPayload: data.pixKey,
           amountLabel: data.amountFormatted || formatBrl(amount),

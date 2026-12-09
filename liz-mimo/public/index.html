@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Envie um mimo de aniversário para a Liz — valor livre, Pix via SyncPay."
+      content="Aniversário da Liz — envie um mimo e faça parte do dia dela. Valor livre, Pix."
     />
-    <title>Mimo para Liz</title>
+    <title>Mimo para Liz · Aniversário</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -18,20 +18,45 @@
   </head>
   <body>
     <main class="shell">
-      <header class="brand">
+      <header class="hero">
+        <div class="hero-frame">
+          <img
+            class="hero-photo"
+            src="/hero.jpg"
+            width="1024"
+            height="1024"
+            alt="Liz no clima de aniversário"
+            fetchpriority="high"
+          />
+          <span class="float-emoji e1" aria-hidden="true">🎂</span>
+          <span class="float-emoji e2" aria-hidden="true">✨</span>
+          <span class="float-emoji e3" aria-hidden="true">🎈</span>
+        </div>
         <p class="brand-mark" id="brandName">Liz</p>
-        <p class="brand-sub">aniversário · mimo com carinho</p>
+        <p class="brand-sub">hoje é o meu dia · e eu quero você comigo</p>
       </header>
 
       <section class="panel" aria-labelledby="formTitle">
         <div class="banner" id="setupBanner" hidden></div>
+
         <p class="lead" id="formTitle">
-          Escolha o valor do seu mimo. Sem valor fixo — o carinho é seu.
+          Quem mima hoje não some no meio da festa — <strong>eu vejo, eu
+          lembro</strong> e guardo um carinho especial pra quem esteve comigo.
         </p>
+        <p class="desire">
+          Valor livre. Sem mínimo de campanha. Um gesto seu já te coloca na
+          listinha de quem fez o meu aniversário mais doce.
+        </p>
+
+        <ul class="rewards" aria-label="O que você ganha ao mimar">
+          <li>Seu nome fica marcado entre quem celebrou comigo</li>
+          <li>Prioridade de carinho e resposta nesse dia</li>
+          <li>Surpresinha de agradecimento pra quem mima de verdade</li>
+        </ul>
 
         <form id="mimoForm" novalidate>
           <div class="field">
-            <label for="amount">Valor (R$)</label>
+            <label for="amount">Seu mimo (R$)</label>
             <div class="amount-wrap">
               <span class="currency" aria-hidden="true">R$</span>
               <input
@@ -45,7 +70,7 @@
               />
             </div>
             <span class="hint" id="amountHint"
-              >Valor livre. No Pix SyncPay, a partir de R$&nbsp;1,00.</span
+              >Escolhe o valor do seu gesto. No Pix, a partir de R$&nbsp;1,00.</span
             >
           </div>
 
@@ -58,13 +83,13 @@
 
           <div class="field">
             <label for="name"
-              >Seu nome <span class="hint">(opcional)</span></label
+              >Seu nome <span class="hint">(pra eu te lembrar)</span></label
             >
             <input
               id="name"
               name="name"
               maxlength="80"
-              placeholder="Como a Liz pode te reconhecer"
+              placeholder="Como eu te chamo no carinho de hoje"
               autocomplete="name"
             />
           </div>
@@ -78,25 +103,27 @@
               name="email"
               type="email"
               maxlength="120"
-              placeholder="Só se quiser recibimento/recibo"
+              placeholder="Só se quiser um retorno"
               autocomplete="email"
             />
           </div>
 
           <div class="field">
             <label for="message"
-              >Mensagem <span class="hint">(opcional)</span></label
+              >Mensagem pra mim <span class="hint">(opcional)</span></label
             >
             <textarea
               id="message"
               name="message"
               rows="3"
               maxlength="280"
-              placeholder="Um carinho curto, se quiser"
+              placeholder="Escreve um beijo, um desejo… eu leio tudo"
             ></textarea>
           </div>
 
-          <button class="cta" type="submit" id="submitBtn">Gerar Pix</button>
+          <button class="cta" type="submit" id="submitBtn">
+            Quero mimar a Liz agora
+          </button>
           <p class="status" id="status" role="status" aria-live="polite"></p>
         </form>
 
@@ -112,15 +139,16 @@
           </div>
           <p class="hint" id="pixAmountHint" hidden></p>
           <p class="hint" id="payWait" hidden>
-            Assim que o Pix for confirmado, esta página te leva ao agradecimento.
+            Paga o Pix e fica tranquilo: assim que confirmar, eu te levo pro
+            obrigada — e seu lugar na festa fica garantido.
           </p>
           <a class="paid-link" id="paidLink" href="/sucesso.html" hidden
-            >Já paguei — continuar</a
+            >Já paguei — quero meu carinho</a
           >
         </div>
       </section>
 
-      <p class="foot">Pagamento seguro · Pix (SyncPay) quando disponível</p>
+      <p class="foot">Pix seguro · só quem mima entra na listinha de hoje 🎂</p>
     </main>
     <script src="/app.js" defer></script>
   </body>
