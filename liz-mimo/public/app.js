@@ -2,7 +2,6 @@
   const form = document.getElementById("mimoForm");
   const amountInput = document.getElementById("amount");
   const nameInput = document.getElementById("name");
-  const emailInput = document.getElementById("email");
   const messageInput = document.getElementById("message");
   const submitBtn = document.getElementById("submitBtn");
   const statusEl = document.getElementById("status");
@@ -213,7 +212,6 @@
         body: JSON.stringify({
           amount,
           name: nameInput.value,
-          email: emailInput.value,
           message: messageInput.value,
         }),
       });
