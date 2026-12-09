@@ -63,7 +63,7 @@ body::before {
 .hero-frame {
   position: relative;
   width: 100%;
-  margin: 0 0 1.1rem;
+  margin: 0;
   border-radius: calc(var(--radius) + 4px);
   overflow: hidden;
   box-shadow: var(--shadow);
@@ -79,13 +79,41 @@ body::before {
   object-position: center top;
 }
 
+.hero-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(248, 243, 244, 0) 0%,
+    rgba(248, 243, 244, 0.28) 28%,
+    rgba(243, 228, 231, 0.82) 62%,
+    rgba(232, 221, 224, 0.97) 82%,
+    #e8dde0 100%
+  );
+}
+
+.hero-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 0 1.1rem 1.25rem;
+  text-align: center;
+}
+
 .float-emoji {
   position: absolute;
   font-size: 1.35rem;
   filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
   animation: drift 4.5s ease-in-out infinite;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
 }
 
 .float-emoji.e1 {
@@ -102,8 +130,8 @@ body::before {
 }
 
 .float-emoji.e3 {
-  bottom: 10%;
-  left: 8%;
+  top: 42%;
+  left: 6%;
   font-size: 1.2rem;
   animation-delay: 1.4s;
 }
@@ -117,10 +145,11 @@ body::before {
   line-height: 0.95;
   color: var(--ink);
   margin: 0;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .brand-sub {
-  margin: 0.65rem 0 0;
+  margin: 0.55rem 0 0;
   font-size: 0.95rem;
   color: var(--ink-soft);
   letter-spacing: 0.02em;
