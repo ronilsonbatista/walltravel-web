@@ -5,7 +5,7 @@
   --blush-deep: #b03d6a;
   --petal: #f7e4ec;
   --mist: #f8f3f4;
-  --page: #ebe2e5;
+  --page: #d9ced2;
   --line: rgba(28, 20, 24, 0.12);
   --glow: rgba(212, 90, 138, 0.3);
   --ok: #2f6b4f;
@@ -86,8 +86,8 @@ body {
   border: 0;
   background: linear-gradient(
     180deg,
-    rgba(235, 226, 229, 0) 0%,
-    rgba(235, 226, 229, 0.45) 48%,
+    rgba(217, 206, 210, 0) 0%,
+    rgba(217, 206, 210, 0.5) 48%,
     var(--page) 100%
   );
 }
@@ -138,9 +138,8 @@ body {
   font-size: clamp(2.6rem, 10vw, 3.8rem);
   letter-spacing: -0.03em;
   line-height: 0.95;
-  color: #fff;
+  color: var(--ink);
   margin: 0;
-  text-shadow: 0 8px 28px rgba(28, 20, 24, 0.35), 0 1px 2px rgba(28, 20, 24, 0.25);
 }
 
 .brand-age {
@@ -149,16 +148,14 @@ body {
   font-size: clamp(1.05rem, 3.8vw, 1.25rem);
   font-weight: 500;
   letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 4px 16px rgba(28, 20, 24, 0.3);
+  color: var(--ink-soft);
 }
 
 .brand-sub {
   margin: 0.45rem 0 0;
   font-size: 0.95rem;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--ink-soft);
   letter-spacing: 0.02em;
-  text-shadow: 0 3px 12px rgba(28, 20, 24, 0.28);
 }
 
 .content {
