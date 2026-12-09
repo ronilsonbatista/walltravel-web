@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Envie um mimo de aniversário para a Liz — valor livre, Pix ou Mercado Pago."
+    />
+    <title>Mimo para Liz</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Outfit:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="brand">
+        <p class="brand-mark" id="brandName">Liz</p>
+        <p class="brand-sub">aniversário · mimo com carinho</p>
+      </header>
+
+      <section class="panel" aria-labelledby="formTitle">
+        <div class="banner" id="setupBanner" hidden></div>
+        <p class="lead" id="formTitle">
+          Escolha qualquer valor. Sem mínimo. Seu gesto chega como mimo de
+          aniversário.
+        </p>
+
+        <form id="mimoForm" novalidate>
+          <div class="field">
+            <label for="amount">Valor (R$)</label>
+            <div class="amount-wrap">
+              <span class="currency" aria-hidden="true">R$</span>
+              <input
+                id="amount"
+                name="amount"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0,00"
+                aria-describedby="amountHint"
+                required
+              />
+            </div>
+            <span class="hint" id="amountHint">Valor livre — digite o que fizer sentido pra você.</span>
+          </div>
+
+          <div class="presets" role="group" aria-label="Sugestões de valor">
+            <button type="button" data-amount="10">10</button>
+            <button type="button" data-amount="20">20</button>
+            <button type="button" data-amount="50">50</button>
+            <button type="button" data-amount="100">100</button>
+          </div>
+
+          <div class="field">
+            <label for="name">Seu nome <span class="hint">(opcional)</span></label>
+            <input id="name" name="name" maxlength="80" placeholder="Como a Liz pode te reconhecer" />
+          </div>
+
+          <div class="field">
+            <label for="message">Mensagem <span class="hint">(opcional)</span></label>
+            <textarea
+              id="message"
+              name="message"
+              rows="3"
+              maxlength="280"
+              placeholder="Um carinho curto, se quiser"
+            ></textarea>
+          </div>
+
+          <button class="cta" type="submit" id="submitBtn">Enviar mimo</button>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </form>
+
+        <div class="next-step" id="nextStep" hidden>
+          <h2 id="nextTitle">Próximo passo</h2>
+          <p id="nextCopy"></p>
+          <div class="copy-row" id="pixRow" hidden>
+            <input id="pixKeyField" readonly aria-label="Chave Pix" />
+            <button type="button" class="copy-btn" id="copyPix">Copiar</button>
+          </div>
+          <p class="hint" id="pixAmountHint" hidden></p>
+        </div>
+      </section>
+
+      <p class="foot">Pagamento seguro · Pix / Mercado Pago quando disponível</p>
+    </main>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
