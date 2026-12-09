@@ -2,11 +2,13 @@
   const form = document.getElementById("mimoForm");
   const amountInput = document.getElementById("amount");
   const nameInput = document.getElementById("name");
+  const emailInput = document.getElementById("email");
   const messageInput = document.getElementById("message");
   const submitBtn = document.getElementById("submitBtn");
   const statusEl = document.getElementById("status");
   const setupBanner = document.getElementById("setupBanner");
   const brandName = document.getElementById("brandName");
+  const amountHint = document.getElementById("amountHint");
   const nextStep = document.getElementById("nextStep");
   const nextTitle = document.getElementById("nextTitle");
   const nextCopy = document.getElementById("nextCopy");
@@ -14,14 +16,22 @@
   const pixKeyField = document.getElementById("pixKeyField");
   const copyPix = document.getElementById("copyPix");
   const pixAmountHint = document.getElementById("pixAmountHint");
+  const qrWrap = document.getElementById("qrWrap");
+  const qrImage = document.getElementById("qrImage");
+  const payWait = document.getElementById("payWait");
+  const paidLink = document.getElementById("paidLink");
   const presets = document.querySelectorAll(".presets button");
 
   let config = {
     mode: "setup",
     lizName: "Liz",
-    hasMercadoPago: false,
+    hasSyncPay: false,
     hasPix: false,
+    minAmount: 0,
   };
+
+  /** @type {ReturnType<typeof setInterval> | null} */
+  let pollTimer = null;
 
   function setStatus(text, isError = false) {
     statusEl.textContent = text || "";
@@ -44,22 +54,77 @@
     });
   }
 
-  function openNextStep({ title, copy, pixKey, amountLabel }) {
+  function stopPolling() {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }
+
+  function startPolling(identifier) {
+    stopPolling();
+    if (!identifier) return;
+    pollTimer = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/status/${encodeURIComponent(identifier)}`);
+        const data = await res.json();
+        if (data.status === "completed") {
+          stopPolling();
+          window.location.href = "/sucesso.html";
+        }
+      } catch {
+        // keep waiting
+      }
+    }, 3000);
+  }
+
+  function openNextStep({
+    title,
+    copy,
+    pixPayload,
+    amountLabel,
+    watchIdentifier,
+    isCopyPasteCode,
+  }) {
     nextStep.hidden = false;
     nextStep.classList.add("is-open");
     nextTitle.textContent = title;
     nextCopy.textContent = copy;
-    if (pixKey) {
+
+    if (pixPayload) {
       pixRow.hidden = false;
-      pixKeyField.value = pixKey;
+      pixKeyField.value = pixPayload;
       pixAmountHint.hidden = !amountLabel;
       pixAmountHint.textContent = amountLabel
-        ? `Confirme o valor de ${amountLabel} no app do banco.`
+        ? isCopyPasteCode
+          ? `Valor da cobrança: ${amountLabel}. Cole o código no Pix Copia e Cola.`
+          : `Confirme o valor de ${amountLabel} no app do banco.`
         : "";
+
+      if (isCopyPasteCode) {
+        qrWrap.hidden = false;
+        qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=8&data=${encodeURIComponent(
+          pixPayload
+        )}`;
+        payWait.hidden = false;
+        paidLink.hidden = false;
+      } else {
+        qrWrap.hidden = true;
+        qrImage.removeAttribute("src");
+        payWait.hidden = true;
+        paidLink.hidden = true;
+      }
     } else {
       pixRow.hidden = true;
+      qrWrap.hidden = true;
       pixAmountHint.hidden = true;
+      payWait.hidden = true;
+      paidLink.hidden = true;
     }
+
+    if (watchIdentifier) startPolling(watchIdentifier);
+    else stopPolling();
+
     nextStep.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
@@ -85,7 +150,7 @@
       }, 1600);
     } catch {
       pixKeyField.select();
-      setStatus("Selecione a chave e copie manualmente (Ctrl/Cmd+C).", true);
+      setStatus("Selecione o código e copie manualmente (Ctrl/Cmd+C).", true);
     }
   });
 
@@ -100,10 +165,14 @@
       } else {
         setupBanner.hidden = true;
       }
-      if (config.mode === "mercadopago") {
-        submitBtn.textContent = "Pagar com Mercado Pago";
+      if (config.mode === "syncpay") {
+        submitBtn.textContent = "Gerar Pix";
+        amountHint.textContent =
+          "Valor livre. Cobrança Pix SyncPay a partir de R$ 1,00.";
       } else if (config.mode === "pix") {
         submitBtn.textContent = "Continuar com Pix";
+        amountHint.textContent =
+          "Valor livre — digite o que fizer sentido pra você.";
       } else {
         submitBtn.textContent = "Continuar";
       }
@@ -119,6 +188,7 @@
     setStatus("");
     nextStep.hidden = true;
     nextStep.classList.remove("is-open");
+    stopPolling();
 
     const amount = parseAmount(amountInput.value);
     if (!Number.isFinite(amount) || amount <= 0) {
@@ -127,8 +197,14 @@
       return;
     }
 
+    if (config.mode === "syncpay" && amount < 1) {
+      setStatus("No SyncPay o valor mínimo é R$ 1,00.", true);
+      amountInput.focus();
+      return;
+    }
+
     submitBtn.disabled = true;
-    setStatus("Preparando…");
+    setStatus("Preparando Pix…");
 
     try {
       const res = await fetch("/api/checkout", {
@@ -137,6 +213,7 @@
         body: JSON.stringify({
           amount,
           name: nameInput.value,
+          email: emailInput.value,
           message: messageInput.value,
         }),
       });
@@ -147,16 +224,22 @@
         if (data.mode === "setup") {
           openNextStep({
             title: "Quase lá",
-            copy:
-              "Esta página está pronta, mas o pagamento ainda precisa da chave Pix ou do token do Mercado Pago do operador. Volte em breve.",
+            copy: "Esta página está pronta, mas o pagamento ainda precisa das credenciais SyncPay (ou chave Pix) do operador. Volte em breve.",
           });
         }
         return;
       }
 
-      if (data.mode === "mercadopago" && data.checkoutUrl) {
-        setStatus("Abrindo Mercado Pago…");
-        window.location.href = data.checkoutUrl;
+      if (data.mode === "syncpay" && data.pixCode) {
+        setStatus("");
+        openNextStep({
+          title: "Pague com Pix",
+          copy: data.instructions,
+          pixPayload: data.pixCode,
+          amountLabel: data.amountFormatted || formatBrl(amount),
+          watchIdentifier: data.identifier,
+          isCopyPasteCode: true,
+        });
         return;
       }
 
@@ -165,8 +248,9 @@
         openNextStep({
           title: "Pague com Pix",
           copy: data.instructions,
-          pixKey: data.pixKey,
+          pixPayload: data.pixKey,
           amountLabel: data.amountFormatted || formatBrl(amount),
+          isCopyPasteCode: false,
         });
         return;
       }

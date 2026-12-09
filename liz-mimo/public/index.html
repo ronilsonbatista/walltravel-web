@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Envie um mimo de aniversário para a Liz — valor livre, Pix ou Mercado Pago."
+      content="Envie um mimo de aniversário para a Liz — valor livre, Pix via SyncPay."
     />
     <title>Mimo para Liz</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,8 +26,7 @@
       <section class="panel" aria-labelledby="formTitle">
         <div class="banner" id="setupBanner" hidden></div>
         <p class="lead" id="formTitle">
-          Escolha qualquer valor. Sem mínimo. Seu gesto chega como mimo de
-          aniversário.
+          Escolha o valor do seu mimo. Sem valor fixo — o carinho é seu.
         </p>
 
         <form id="mimoForm" novalidate>
@@ -45,7 +44,9 @@
                 required
               />
             </div>
-            <span class="hint" id="amountHint">Valor livre — digite o que fizer sentido pra você.</span>
+            <span class="hint" id="amountHint"
+              >Valor livre. No Pix SyncPay, a partir de R$&nbsp;1,00.</span
+            >
           </div>
 
           <div class="presets" role="group" aria-label="Sugestões de valor">
@@ -56,12 +57,36 @@
           </div>
 
           <div class="field">
-            <label for="name">Seu nome <span class="hint">(opcional)</span></label>
-            <input id="name" name="name" maxlength="80" placeholder="Como a Liz pode te reconhecer" />
+            <label for="name"
+              >Seu nome <span class="hint">(opcional)</span></label
+            >
+            <input
+              id="name"
+              name="name"
+              maxlength="80"
+              placeholder="Como a Liz pode te reconhecer"
+              autocomplete="name"
+            />
+          </div>
+
+          <div class="field" id="emailField">
+            <label for="email"
+              >E-mail <span class="hint">(opcional)</span></label
+            >
+            <input
+              id="email"
+              name="email"
+              type="email"
+              maxlength="120"
+              placeholder="Só se quiser recibimento/recibo"
+              autocomplete="email"
+            />
           </div>
 
           <div class="field">
-            <label for="message">Mensagem <span class="hint">(opcional)</span></label>
+            <label for="message"
+              >Mensagem <span class="hint">(opcional)</span></label
+            >
             <textarea
               id="message"
               name="message"
@@ -71,22 +96,31 @@
             ></textarea>
           </div>
 
-          <button class="cta" type="submit" id="submitBtn">Enviar mimo</button>
+          <button class="cta" type="submit" id="submitBtn">Gerar Pix</button>
           <p class="status" id="status" role="status" aria-live="polite"></p>
         </form>
 
         <div class="next-step" id="nextStep" hidden>
           <h2 id="nextTitle">Próximo passo</h2>
           <p id="nextCopy"></p>
+          <div class="qr-wrap" id="qrWrap" hidden>
+            <img id="qrImage" alt="QR Code Pix" width="200" height="200" />
+          </div>
           <div class="copy-row" id="pixRow" hidden>
-            <input id="pixKeyField" readonly aria-label="Chave Pix" />
+            <input id="pixKeyField" readonly aria-label="Código Pix" />
             <button type="button" class="copy-btn" id="copyPix">Copiar</button>
           </div>
           <p class="hint" id="pixAmountHint" hidden></p>
+          <p class="hint" id="payWait" hidden>
+            Assim que o Pix for confirmado, esta página te leva ao agradecimento.
+          </p>
+          <a class="paid-link" id="paidLink" href="/sucesso.html" hidden
+            >Já paguei — continuar</a
+          >
         </div>
       </section>
 
-      <p class="foot">Pagamento seguro · Pix / Mercado Pago quando disponível</p>
+      <p class="foot">Pagamento seguro · Pix (SyncPay) quando disponível</p>
     </main>
     <script src="/app.js" defer></script>
   </body>

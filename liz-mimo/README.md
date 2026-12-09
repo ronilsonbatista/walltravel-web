@@ -1,8 +1,17 @@
-# Liz mimo (valor livre)
+# Liz mimo (valor livre) — SyncPay Pix
 
-Página standalone de mimo de aniversário — valor livre, pt-BR, Pix / Mercado Pago.
+Página standalone de mimo de aniversário — valor livre, pt-BR, Pix via SyncPay.
 
 Não faz parte do produto WallTravel.
+
+## Fluxo
+
+1. Fã escolhe o valor (SyncPay exige mínimo de plataforma **R$ 1,00**).
+2. Servidor autentica com `SYNCPAY_CLIENT_ID` + `SYNCPAY_CLIENT_SECRET`.
+3. `POST /cash-in` gera `pix_code` + `identifier`.
+4. UI mostra QR + copia e cola; polling/webhook marca `completed` → `/sucesso.html`.
+
+Fallback: se SyncPay não estiver configurado, `PIX_KEY` mostra chave manual.
 
 ## Local
 
@@ -12,15 +21,10 @@ npm start
 # http://127.0.0.1:3847
 ```
 
-Sem secrets: UI completa em modo demonstração.
+## Secrets (Cursor publish)
 
-Com `PIX_KEY`: após o valor, mostra a chave para copiar/colar no banco.
+- `SYNCPAY_CLIENT_ID`
+- `SYNCPAY_CLIENT_SECRET`
+- `PIX_KEY` (opcional)
 
-Com `MERCADOPAGO_ACCESS_TOKEN`: cria Checkout Preference com o valor digitado e redireciona.
-
-## Secrets (publicação Cursor)
-
-- `PIX_KEY`
-- `MERCADOPAGO_ACCESS_TOKEN`
-
-Ver instruções do operador em `docs/liz-link-mimo.md` no Project store.
+Docs: https://docs.syncpayments.com.br/
