@@ -38,13 +38,19 @@ function sliceView(id) {
 describe("/destinos/africa-do-sul institutional page", () => {
   const page = sliceView("africa-sul-view");
 
-  it("exposes a public destination route with brand-first hero", () => {
+  it("exposes a public destination route with brand-first hero carousel", () => {
     assert.equal((html.match(/id="africa-sul-view"/g) || []).length, 1);
     assert.match(page, /class="as-hero"/);
+    assert.match(page, /data-as-hero-carousel/);
+    assert.match(page, /data-as-hero-slide/);
+    assert.match(page, /data-as-hero-progress/);
+    assert.equal((page.match(/data-as-hero-slide=/g) || []).length, 6);
     assert.match(page, /class="as-brand"[^>]*>WallTravel</);
     assert.match(page, /id="as-hero-title"[^>]*>África do Sul</);
     assert.match(page, /africa-do-sul\.webp/);
     assert.match(page, /Quero planejar essa viagem/);
+    assert.match(app, /bindAfricaSulHeroCarousel/);
+    assert.match(css, /\.as-hero-carousel/);
     assert.doesNotMatch(page, /as-hero.*badge|promo|chip/i);
   });
 
