@@ -118,6 +118,14 @@
       "source": "/institucional/",
       "destination": "/api/institucional-document"
     },
+    {
+      "source": "/destinos/africa-do-sul",
+      "destination": "/api/africa-sul-document"
+    },
+    {
+      "source": "/destinos/africa-do-sul/",
+      "destination": "/api/africa-sul-document"
+    },
     { "source": "/((?!assets/|api/).*)", "destination": "/" }
   ]
 }
