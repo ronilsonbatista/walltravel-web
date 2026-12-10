@@ -5,6 +5,12 @@
 
 import { resolveCategoryCover } from "./category-covers.js";
 import {
+  AFRICA_SUL_DESCRIPTION,
+  AFRICA_SUL_OG_IMAGE_PATH,
+  AFRICA_SUL_PATH,
+  AFRICA_SUL_TITLE,
+} from "./africa-sul-meta.js";
+import {
   INSTITUCIONAL_DESCRIPTION,
   INSTITUCIONAL_OG_IMAGE_PATH,
   INSTITUCIONAL_TITLE,
@@ -225,14 +231,28 @@ export function institucionalMeta(siteOrigin) {
   };
 }
 
+export function isAfricaSulPath(pathname) {
+  const path = String(pathname || "/");
+  const trimmed = path.length > 1 && path.endsWith("/") ? path.slice(0, -1) : path;
+  return trimmed === AFRICA_SUL_PATH;
+}
+
+export function africaSulMeta(siteOrigin) {
+  const origin = String(siteOrigin || CANONICAL_ORIGIN).replace(/\/$/, "");
+  return {
+    title: AFRICA_SUL_TITLE,
+    description: AFRICA_SUL_DESCRIPTION,
+    imageUrl: toAbsoluteImageUrl(AFRICA_SUL_OG_IMAGE_PATH, origin),
+    pageUrl: `${origin}${AFRICA_SUL_PATH}`,
+  };
+}
+
 /**
- * Patch the SPA document so a direct request for /institucional does not
- * advertise the home Noronha share image. Leaves the home hero slide intact.
+ * Patch SPA share tags for a static marketing route.
  * @param {string} html
- * @param {string} siteOrigin
+ * @param {{ title: string, description: string, imageUrl: string, pageUrl: string }} meta
  */
-export function applyInstitucionalDocument(html, siteOrigin) {
-  const meta = institucionalMeta(siteOrigin);
+export function applyStaticShareDocument(html, meta) {
   let out = String(html);
   const titleNext = out.replace(
     /<title>[^<]*<\/title>/,
@@ -249,6 +269,25 @@ export function applyInstitucionalDocument(html, siteOrigin) {
   out = replaceMetaContent(out, "name", "twitter:description", meta.description);
   out = replaceMetaContent(out, "name", "twitter:image", meta.imageUrl);
   return out;
+}
+
+/**
+ * Patch the SPA document so a direct request for /institucional does not
+ * advertise the home Noronha share image. Leaves the home hero slide intact.
+ * @param {string} html
+ * @param {string} siteOrigin
+ */
+export function applyInstitucionalDocument(html, siteOrigin) {
+  return applyStaticShareDocument(html, institucionalMeta(siteOrigin));
+}
+
+/**
+ * Patch the SPA document for /destinos/africa-do-sul share tags.
+ * @param {string} html
+ * @param {string} siteOrigin
+ */
+export function applyAfricaSulDocument(html, siteOrigin) {
+  return applyStaticShareDocument(html, africaSulMeta(siteOrigin));
 }
 
 function replaceMetaContent(html, attrName, attrValue, content) {
@@ -312,6 +351,10 @@ export async function resolveOgMeta({
 
   if (isInstitucionalPath(route.pathname)) {
     return institucionalMeta(siteOrigin);
+  }
+
+  if (isAfricaSulPath(route.pathname)) {
+    return africaSulMeta(siteOrigin);
   }
 
   if (route.kind === "default" || !route.slug) {

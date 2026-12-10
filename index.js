@@ -71,6 +71,12 @@ import {
   INSTITUCIONAL_OG_IMAGE_PATH,
   INSTITUCIONAL_TITLE,
 } from './data/institucional-meta.js';
+import {
+  AFRICA_SUL_DESCRIPTION,
+  AFRICA_SUL_OG_IMAGE_PATH,
+  AFRICA_SUL_PATH,
+  AFRICA_SUL_TITLE,
+} from './data/africa-sul-meta.js';
 
 /** Lazy-load motion/experience modules — not needed for first paint on Home. */
 async function loadGroupExperienceBinder() {
@@ -122,6 +128,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       return "institucional-view";
     }
     if (path === "/privacidade" || path === "/privacidade/") return "privacidade-view";
+    if (path === AFRICA_SUL_PATH || path === `${AFRICA_SUL_PATH}/`) return "africa-sul-view";
     return null;
   };
 
@@ -150,6 +157,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (
       id !== "como-funciona-view" &&
       id !== "institucional-view" &&
+      id !== "africa-sul-view" &&
       id !== "privacidade-view" &&
       !el.querySelector(".wt-route-shell") &&
       el.children.length === 0
@@ -780,7 +788,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const groupsView = document.getElementById('groups-view');
   const comoFuncionaView = document.getElementById('como-funciona-view');
   const institucionalViewEl = document.getElementById('institucional-view');
+  const africaSulViewEl = document.getElementById('africa-sul-view');
   const privacidadeView = document.getElementById('privacidade-view');
+  let africaSulCleanup = null;
 
   /** Bumps on every navigation so late async paints cannot flash the previous slug. */
   let routeToken = 0;
@@ -798,11 +808,65 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (comoFuncionaView) comoFuncionaView.style.display = 'none';
     stopInstitucionalReviews();
     if (institucionalViewEl) institucionalViewEl.style.display = 'none';
+    if (typeof africaSulCleanup === "function") {
+      africaSulCleanup();
+      africaSulCleanup = null;
+    }
+    if (africaSulViewEl) africaSulViewEl.style.display = 'none';
     if (privacidadeView) privacidadeView.style.display = 'none';
     
     // Clean up any sticky bottom bar that might be active
     const oldSticky = document.querySelector('.sticky-bottom-bar');
     if (oldSticky) oldSticky.remove();
+  };
+
+  const bindAfricaSulPage = (root) => {
+    if (!root) return () => {};
+    const reduced =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reveals = Array.from(root.querySelectorAll("[data-reveal]"));
+    let revealObserver = null;
+    if (reduced || !("IntersectionObserver" in window)) {
+      reveals.forEach((el) => el.classList.add("is-revealed"));
+    } else {
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            const delay = Number(el.getAttribute("data-reveal-delay") || 0);
+            window.setTimeout(() => el.classList.add("is-revealed"), delay);
+            revealObserver?.unobserve(el);
+          });
+        },
+        { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+      );
+      reveals.forEach((el) => revealObserver.observe(el));
+    }
+
+    const safariRoot = root.querySelector("[data-as-safari]");
+    const onTabClick = (event) => {
+      const tab = event.target.closest("[data-as-tab]");
+      if (!tab || !safariRoot) return;
+      const key = tab.getAttribute("data-as-tab");
+      safariRoot.querySelectorAll("[data-as-tab]").forEach((btn) => {
+        const on = btn === tab;
+        btn.classList.toggle("is-active", on);
+        btn.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      safariRoot.querySelectorAll("[data-as-panel]").forEach((panel) => {
+        const on = panel.getAttribute("data-as-panel") === key;
+        panel.classList.toggle("is-active", on);
+        panel.toggleAttribute("hidden", !on);
+      });
+    };
+    safariRoot?.addEventListener("click", onTabClick);
+
+    return () => {
+      revealObserver?.disconnect();
+      safariRoot?.removeEventListener("click", onTabClick);
+    };
   };
 
   const hydrateInstitucionalSocial = (root) => {
@@ -1199,6 +1263,21 @@ document.addEventListener('DOMContentLoaded', async () => {
           INSTITUCIONAL_DESCRIPTION,
           INSTITUCIONAL_OG_IMAGE_PATH
         );
+      } else if (path === AFRICA_SUL_PATH || path === `${AFRICA_SUL_PATH}/`) {
+        header.classList.add('scrolled');
+        if (africaSulViewEl) {
+          africaSulViewEl.style.display = 'block';
+          hydrateDeferredPicture(
+            africaSulViewEl.querySelector('[data-route-hydrate="africa-sul"]')
+          );
+          hydrateWhatsAppCTAs(africaSulViewEl);
+          africaSulCleanup = bindAfricaSulPage(africaSulViewEl);
+        }
+        updateSEO(
+          AFRICA_SUL_TITLE,
+          AFRICA_SUL_DESCRIPTION,
+          AFRICA_SUL_OG_IMAGE_PATH
+        );
       } else if (path === '/privacidade' || path === '/privacidade/') {
         header.classList.add('scrolled');
         if (privacidadeView) {
@@ -1268,11 +1347,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     } else if (
       path.startsWith("/como-funciona") ||
       path.startsWith("/institucional") ||
+      path.startsWith("/destinos") ||
       path.startsWith("/sobre") ||
       path.startsWith("/privacidade")
     ) {
-      pageType = "ABOUT";
+      pageType = path.startsWith("/destinos") ? "DESTINO" : "ABOUT";
       context = "site";
+      if (path === AFRICA_SUL_PATH || path === `${AFRICA_SUL_PATH}/`) {
+        entityName = "África do Sul: Cidade do Cabo e Kruger";
+      }
     }
 
     const hideFloat = path === "/institucional" || path === "/institucional/";
@@ -1346,6 +1429,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           path.startsWith('/grupos') ||
           path.startsWith('/como-funciona') ||
           path.startsWith('/institucional') ||
+          path.startsWith('/destinos') ||
           path.startsWith('/privacidade')
         ) {
           e.preventDefault();

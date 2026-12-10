@@ -13,6 +13,7 @@ const STATIC_PATHS = [
   "/grupos",
   "/como-funciona",
   "/privacidade",
+  "/destinos/africa-do-sul",
 ];
 
 function platformApiBase() {
