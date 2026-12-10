@@ -8356,11 +8356,25 @@ html.wt-route-institucional .whatsapp-float {
   color: var(--text-inverse, #F6F1E8);
 }
 
-.as-hero-media,
-.as-hero-media picture,
-.as-hero-media img {
+.as-hero-carousel {
   position: absolute;
   inset: 0;
+}
+
+.as-hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.as-hero-slide.is-active {
+  opacity: 1;
+  z-index: 1;
+}
+
+.as-hero-slide picture,
+.as-hero-slide img {
   display: block;
   width: 100%;
   height: 100%;
@@ -8370,28 +8384,79 @@ html.wt-route-institucional .whatsapp-float {
   object-fit: cover;
   object-position: center 40%;
   transform: scale(1.06);
-  animation: as-hero-drift 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.as-hero-slide.is-active .as-hero-img {
+  animation: as-hero-drift 14s ease-in-out infinite alternate;
 }
 
 .as-hero-veil {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background:
     linear-gradient(
       180deg,
-      rgba(22, 23, 15, 0.22) 0%,
-      rgba(22, 23, 15, 0.18) 42%,
-      rgba(22, 23, 15, 0.78) 100%
+      rgba(22, 23, 15, 0.28) 0%,
+      rgba(22, 23, 15, 0.22) 40%,
+      rgba(22, 23, 15, 0.84) 100%
     );
   pointer-events: none;
 }
 
 .as-hero-content {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   padding-top: clamp(6.75rem, 5.4rem + 2vw, 8.5rem);
   padding-bottom: clamp(2.75rem, 5vw, 4.25rem);
   max-width: 42rem;
+}
+
+.as-hero-chrome {
+  display: flex;
+  align-items: center;
+  gap: 1rem 1.35rem;
+  margin-top: 1.75rem;
+  max-width: 22rem;
+}
+
+.as-hero-counter {
+  flex-shrink: 0;
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  color: rgba(246, 241, 232, 0.72);
+}
+
+.as-hero-progress {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+}
+
+.as-hero-dot {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  border: 0;
+  appearance: none;
+  background: rgba(246, 241, 232, 0.28);
+  overflow: hidden;
+  cursor: pointer;
+  min-height: 44px;
+  background-clip: content-box;
+  padding-block: 21px;
+}
+
+.as-hero-dot-fill {
+  position: absolute;
+  left: 0;
+  top: 21px;
+  height: 2px;
+  width: 0;
+  background: #B8A66A;
+  pointer-events: none;
 }
 
 .as-brand {
@@ -8930,26 +8995,126 @@ html.wt-route-institucional .whatsapp-float {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .as-hero {
-    min-height: 92svh;
+    min-height: 100svh;
+    align-items: end;
+  }
+
+  .as-hero-content {
+    padding-top: clamp(5.5rem, 18vw, 7rem);
+    padding-bottom: max(4.75rem, calc(1.5rem + env(safe-area-inset-bottom, 0px)));
+    max-width: none;
+  }
+
+  .as-hero-veil {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(22, 23, 15, 0.34) 0%,
+        rgba(22, 23, 15, 0.28) 38%,
+        rgba(22, 23, 15, 0.88) 100%
+      );
+  }
+
+  .as-brand {
+    margin-top: 0.85rem;
+    font-size: clamp(1.15rem, 4.2vw, 1.4rem);
   }
 
   .as-hero-title {
+    font-size: clamp(2.35rem, 11vw, 3.25rem);
     max-width: 9ch;
+  }
+
+  .as-hero-lede {
+    font-size: 1.02rem;
+    line-height: 1.6;
+    max-width: 28rem;
+  }
+
+  .as-hero-cta {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    margin-top: 1.35rem;
+  }
+
+  .as-hero-cta .btn-primary {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px;
+  }
+
+  .as-hero-cta .as-text-link {
+    justify-content: center;
+    width: fit-content;
+  }
+
+  .as-hero-chrome {
+    width: 100%;
+    max-width: none;
+    margin-top: 1.35rem;
+  }
+
+  .as-hero-img {
+    object-position: center 38%;
+  }
+
+  .as-title {
+    font-size: clamp(1.85rem, 7.5vw, 2.45rem);
+    max-width: 14ch;
+  }
+
+  .as-gallery-track {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .as-safari-tabs {
+    width: 100%;
+  }
+
+  .as-safari-tab {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .as-hero {
+    min-height: 100svh;
+  }
+
+  .as-hero-title {
+    max-width: 8.5ch;
+  }
+
+  .as-gold-rule {
+    margin: 1rem 0;
   }
 
   .as-facts {
     grid-template-columns: 1fr;
+    gap: 1rem;
   }
 
   .as-rhythm-list li {
     grid-template-columns: 2.5rem 1fr;
   }
+
+  .as-includes-grid {
+    gap: 2rem;
+  }
+
+  .as-close {
+    padding: clamp(3.25rem, 12vw, 4.5rem) 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .as-hero-img,
+  .as-hero-slide,
+  .as-hero-dot-fill,
   .as-split-media img,
   .as-gallery-item img,
   .as-wildlife-grid img,

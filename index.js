@@ -820,6 +820,136 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (oldSticky) oldSticky.remove();
   };
 
+  const bindAfricaSulHeroCarousel = (root) => {
+    const track = root?.querySelector("[data-as-hero-carousel]");
+    if (!track) return () => {};
+    const slides = Array.from(track.querySelectorAll("[data-as-hero-slide]"));
+    if (slides.length <= 1) {
+      slides[0]?.classList.add("is-active");
+      return () => {};
+    }
+
+    const CAROUSEL_MS = 5200;
+    const reduced =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const counter = root.querySelector("[data-as-hero-counter]");
+    const dots = Array.from(root.querySelectorAll("[data-as-hero-dot]"));
+    const total = slides.length;
+    let index = 0;
+    let timer = null;
+    let paused = false;
+
+    const pad2 = (n) => String(n).padStart(2, "0");
+
+    const hydrateSlide = (slideEl) => {
+      if (!slideEl) return;
+      slideEl.querySelectorAll("source[data-srcset]").forEach((source) => {
+        source.srcset = source.dataset.srcset;
+        delete source.dataset.srcset;
+      });
+      slideEl.querySelectorAll("img[data-src]").forEach((img) => {
+        img.src = img.dataset.src;
+        delete img.dataset.src;
+        img.dataset.hydrated = "1";
+      });
+    };
+
+    const activeFill = () =>
+      root.querySelector(".as-hero-dot.is-active .as-hero-dot-fill");
+
+    const syncChrome = () => {
+      if (counter) counter.textContent = `${pad2(index + 1)} / ${pad2(total)}`;
+      dots.forEach((dot, i) => {
+        const on = i === index;
+        dot.classList.toggle("is-active", on);
+        dot.setAttribute("aria-selected", on ? "true" : "false");
+        if (on) dot.setAttribute("aria-current", "true");
+        else dot.removeAttribute("aria-current");
+      });
+    };
+
+    const restartProgressFill = () => {
+      const fill = activeFill();
+      if (!fill) return;
+      fill.style.transition = "none";
+      fill.style.width = "0%";
+      void fill.offsetWidth;
+      if (reduced || paused) {
+        fill.style.width = "0%";
+        return;
+      }
+      fill.style.transition = `width ${CAROUSEL_MS}ms linear`;
+      fill.style.width = "100%";
+    };
+
+    const armTimer = () => {
+      if (timer) clearInterval(timer);
+      timer = null;
+      if (reduced || paused) return;
+      restartProgressFill();
+      timer = window.setInterval(() => show(index + 1), CAROUSEL_MS);
+    };
+
+    const show = (next) => {
+      slides[index]?.classList.remove("is-active");
+      index = ((next % total) + total) % total;
+      hydrateSlide(slides[index]);
+      hydrateSlide(slides[(index + 1) % total]);
+      slides[index]?.classList.add("is-active");
+      syncChrome();
+      armTimer();
+    };
+
+    hydrateSlide(slides[0]);
+    hydrateSlide(slides[1]);
+    slides[0].classList.add("is-active");
+    syncChrome();
+    if (!reduced) armTimer();
+
+    const onDotClick = (event) => {
+      const dot = event.target.closest("[data-as-hero-dot]");
+      if (!dot) return;
+      const next = Number(dot.getAttribute("data-as-hero-dot"));
+      if (!Number.isFinite(next)) return;
+      show(next);
+    };
+
+    const pause = () => {
+      paused = true;
+      if (timer) clearInterval(timer);
+      timer = null;
+      const fill = activeFill();
+      if (fill) {
+        const computed = getComputedStyle(fill).width;
+        fill.style.transition = "none";
+        fill.style.width = computed;
+      }
+    };
+
+    const resume = () => {
+      if (reduced) return;
+      paused = false;
+      armTimer();
+    };
+
+    const hero = root.querySelector(".as-hero");
+    root.querySelector("[data-as-hero-progress]")?.addEventListener("click", onDotClick);
+    hero?.addEventListener("mouseenter", pause);
+    hero?.addEventListener("mouseleave", resume);
+    hero?.addEventListener("focusin", pause);
+    hero?.addEventListener("focusout", resume);
+
+    return () => {
+      if (timer) clearInterval(timer);
+      root.querySelector("[data-as-hero-progress]")?.removeEventListener("click", onDotClick);
+      hero?.removeEventListener("mouseenter", pause);
+      hero?.removeEventListener("mouseleave", resume);
+      hero?.removeEventListener("focusin", pause);
+      hero?.removeEventListener("focusout", resume);
+    };
+  };
+
   const bindAfricaSulPage = (root) => {
     if (!root) return () => {};
     const reduced =
@@ -845,6 +975,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       reveals.forEach((el) => revealObserver.observe(el));
     }
 
+    const stopCarousel = bindAfricaSulHeroCarousel(root);
+
     const safariRoot = root.querySelector("[data-as-safari]");
     const onTabClick = (event) => {
       const tab = event.target.closest("[data-as-tab]");
@@ -865,6 +997,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     return () => {
       revealObserver?.disconnect();
+      stopCarousel?.();
       safariRoot?.removeEventListener("click", onTabClick);
     };
   };
