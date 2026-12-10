@@ -56,7 +56,9 @@ describe("/destinos/africa-do-sul institutional page", () => {
 
   it("covers Cape Town, Kruger safari rhythm, wine, stays, and includes without prices", () => {
     assert.match(page, /Cidade do Cabo/);
-    assert.match(page, /Greater Kruger|Nyati Safari Lodge/);
+    assert.match(page, /Nyati Safari Lodge em Hoedspruit/);
+    assert.match(page, /V&amp;A Waterfront|Waterfront/);
+    assert.match(page, /Greater Kruger/);
     assert.match(page, /dois safáris|Dois safáris/i);
     assert.match(page, /Stellenbosch|Franschhoek|Paarl/);
     assert.match(page, /Holiday Inn Express Cape Town/);
