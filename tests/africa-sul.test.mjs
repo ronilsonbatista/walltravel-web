@@ -60,6 +60,7 @@ describe("/destinos/africa-do-sul institutional page", () => {
     assert.match(page, /V&amp;A Waterfront|Waterfront/);
     assert.match(page, /Greater Kruger/);
     assert.match(page, /dois safáris|Dois safáris/i);
+    assert.doesNotMatch(page, /\bbush\b/i);
     assert.match(page, /Stellenbosch|Franschhoek|Paarl/);
     assert.match(page, /Holiday Inn Express Cape Town/);
     assert.match(page, /data-as-safari/);
