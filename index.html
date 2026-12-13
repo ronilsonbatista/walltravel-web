@@ -1412,6 +1412,11 @@
   </div>
 
   <!-- ==========================================================================
+       PAGE: ESPECIAIS WALLTRAVEL (/especiais/:slug) — conteúdo montado por data/especiais
+       ========================================================================== -->
+  <div id="especial-view" class="page-view" style="display: none;"></div>
+
+  <!-- ==========================================================================
        PAGE: POLÍTICA DE PRIVACIDADE (/privacidade)
        ========================================================================== -->
   <div id="privacidade-view" class="page-view" style="display: none;">
@@ -1571,13 +1576,14 @@
         if (p === "/institucional" || p === "/institucional/") return "institucional-view";
         if (p === "/destinos/africa-do-sul" || p === "/destinos/africa-do-sul/") return "africa-sul-view";
         if (p === "/privacidade" || p === "/privacidade/") return "privacidade-view";
+        if (p.indexOf("/especiais/") === 0) return "especial-view";
         return null;
       }
       var id = viewIdFor(path);
       var el = id && document.getElementById(id);
       if (!el) return;
       el.style.display = "block";
-      if (id !== "como-funciona-view" && id !== "institucional-view" && id !== "africa-sul-view" && id !== "privacidade-view" && el.children.length === 0) {
+      if (id !== "como-funciona-view" && id !== "institucional-view" && id !== "africa-sul-view" && id !== "privacidade-view" && id !== "especial-view" && el.children.length === 0) {
         el.innerHTML =
           '<div class="wt-route-shell" aria-busy="true" aria-live="polite">' +
           '<p class="wt-route-shell-label">Carregando…</p></div>';

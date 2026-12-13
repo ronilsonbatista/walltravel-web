@@ -72,7 +72,7 @@ export function setAnalyticsConsent(granted) {
   }
 }
 
-function readUtm() {
+export function readUtm() {
   try {
     const params = new URLSearchParams(window.location.search);
     const pick = (k) => params.get(k);

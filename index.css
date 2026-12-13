@@ -2592,7 +2592,8 @@ html.wt-route-home body.nav-open .header:not(.scrolled) .menu-btn-bar {
 #package-view.page-view,
 #como-funciona-view.page-view,
 #institucional-view.page-view,
-#africa-sul-view.page-view {
+#africa-sul-view.page-view,
+#especial-view.page-view {
   padding-top: 0;
 }
 
@@ -3503,7 +3504,8 @@ html.wt-route-home body.nav-open .header:not(.scrolled) .menu-btn-bar {
   #package-view.page-view,
   #como-funciona-view.page-view,
   #institucional-view.page-view,
-  #africa-sul-view.page-view {
+  #africa-sul-view.page-view,
+  #especial-view.page-view {
     padding-top: 0;
   }
 
@@ -9119,6 +9121,816 @@ html.wt-route-institucional .whatsapp-float {
   .as-gallery-item img,
   .as-wildlife-grid img,
   .as-safari-tab {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   ESPECIAIS WALLTRAVEL (/especiais/:slug)
+   Curadoria própria por destino. Reaproveita o sistema .as-* da página
+   institucional e só adiciona o que é específico: mapa, navegação por
+   seções, planejamentos emoldurados e FAQ.
+   ========================================================================== */
+
+.esp-page {
+  --esp-header-h: 4.5rem;
+  --esp-nav-h: 3.5rem;
+}
+
+.esp-page section[id],
+.esp-page header[id] {
+  scroll-margin-top: calc(var(--esp-header-h) + var(--esp-nav-h) + 0.75rem);
+}
+
+.esp-title {
+  max-width: 18em;
+}
+
+.esp-lede {
+  max-width: 40rem;
+}
+
+/* Hero */
+.esp-hero {
+  min-height: min(100svh, 56rem);
+}
+
+.esp-hero-content {
+  max-width: 48rem;
+}
+
+.esp-hero .breadcrumb--light span {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.esp-hero .as-gold-rule {
+  margin: 1.6rem 0 1.25rem;
+}
+
+.esp-hero-kicker {
+  margin-top: 0;
+  font-size: 0.82rem;
+  font-family: inherit;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #B8A66A;
+}
+
+.esp-hero-title {
+  margin: 0.6rem 0 0;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(2.35rem, 1.3rem + 3.6vw, 4.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  max-width: 14ch;
+  color: #F6F1E8;
+}
+
+.esp-hero-chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.4rem 0 0;
+  padding: 0;
+}
+
+.esp-hero-chips li {
+  padding: 0.4rem 0.85rem;
+  border: 1px solid rgba(246, 241, 232, 0.4);
+  background: rgba(22, 23, 15, 0.28);
+  color: #F6F1E8;
+  font-size: 0.86rem;
+  letter-spacing: 0.02em;
+  backdrop-filter: blur(6px);
+}
+
+/* Navegação por seções */
+.esp-nav {
+  position: sticky;
+  top: var(--esp-header-h);
+  z-index: 40;
+  background: rgba(255, 253, 247, 0.98);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.esp-nav-inner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: var(--esp-nav-h);
+  max-width: 72rem;
+}
+
+.esp-nav-list {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.esp-nav-list::-webkit-scrollbar {
+  display: none;
+}
+
+.esp-nav-list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+  white-space: nowrap;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.esp-nav-list a:hover,
+.esp-nav-list a.is-active {
+  color: #3F4328;
+  border-bottom-color: #B8A66A;
+}
+
+.esp-nav-cta {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 1.1rem;
+  background: #3F4328;
+  color: #F6F1E8;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid #3F4328;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.esp-nav-cta:hover {
+  background: transparent;
+  color: #3F4328;
+}
+
+/* Visão geral */
+.esp-facts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Regiões e mapa */
+.esp-regions {
+  background: #FFFDF7;
+}
+
+.esp-regions .section-container {
+  max-width: 72rem;
+}
+
+.esp-regions-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  align-items: start;
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+.esp-map {
+  position: relative;
+  aspect-ratio: 640 / 560;
+  width: 100%;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(184, 166, 106, 0.12), transparent 60%),
+    #EEE7D6;
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+}
+
+.esp-map-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.esp-map-land {
+  fill: #D9CFB2;
+  stroke: #B8A66A;
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+
+.esp-map-note {
+  position: absolute;
+  left: 0.9rem;
+  top: 0.7rem;
+  margin: 0;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.esp-hub {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.esp-hub-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--color-text-muted);
+}
+
+.esp-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #16170F;
+  font: inherit;
+  cursor: pointer;
+}
+
+.esp-pin[data-side="left"] {
+  flex-direction: row-reverse;
+}
+
+.esp-pin-dot {
+  position: relative;
+  flex: 0 0 auto;
+  width: 0.95rem;
+  height: 0.95rem;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: #FFFDF7;
+  border: 2px solid #3F4328;
+  transition: transform 200ms ease, background 200ms ease;
+}
+
+.esp-pin-dot::after {
+  content: "";
+  position: absolute;
+  inset: -0.55rem;
+  border-radius: 50%;
+  border: 1px solid #B8A66A;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+
+.esp-pin-label {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 0.2rem 0.55rem;
+  background: rgba(255, 253, 247, 0.92);
+  border: 1px solid var(--border-color);
+  font-size: 0.82rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: #16170F;
+}
+
+.esp-pin[data-side="right"] .esp-pin-label {
+  left: calc(50% + 0.95rem);
+}
+
+.esp-pin[data-side="left"] .esp-pin-label {
+  right: calc(50% + 0.95rem);
+}
+
+.esp-pin[data-side="top"] .esp-pin-label,
+.esp-pin[data-side="bottom"] .esp-pin-label {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.esp-pin[data-side="top"] .esp-pin-label {
+  top: auto;
+  bottom: calc(50% + 0.85rem);
+}
+
+.esp-pin[data-side="bottom"] .esp-pin-label {
+  top: calc(50% + 0.85rem);
+}
+
+.esp-pin:hover .esp-pin-dot,
+.esp-pin:focus-visible .esp-pin-dot {
+  transform: scale(1.18);
+}
+
+.esp-pin.is-active .esp-pin-dot {
+  background: #3F4328;
+  transform: scale(1.12);
+}
+
+.esp-pin.is-active .esp-pin-dot::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.esp-pin.is-active .esp-pin-label {
+  background: #3F4328;
+  border-color: #3F4328;
+  color: #F6F1E8;
+}
+
+.esp-pin:focus-visible,
+.esp-region-tab:focus-visible,
+.esp-nav-list a:focus-visible,
+.esp-faq-item summary:focus-visible,
+.esp-step summary:focus-visible {
+  outline: 2px solid #3F4328;
+  outline-offset: 3px;
+}
+
+.esp-region-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.esp-region-tab {
+  appearance: none;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(63, 67, 40, 0.22);
+  background: transparent;
+  color: #16170F;
+  font: inherit;
+  cursor: pointer;
+  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.esp-region-tab.is-active {
+  background: #3F4328;
+  border-color: #3F4328;
+  color: #F6F1E8;
+}
+
+.esp-region-panel[hidden] {
+  display: none !important;
+}
+
+.esp-region-panel.is-active {
+  animation: esp-panel-in 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.esp-region-media {
+  margin: 0 0 1.25rem;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #3F4328;
+}
+
+.esp-region-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.esp-region-title {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(1.45rem, 1.1rem + 1vw, 1.95rem);
+  line-height: 1.15;
+}
+
+.esp-region-text {
+  margin: 0;
+  line-height: 1.7;
+  max-width: 36rem;
+}
+
+.esp-region-list {
+  margin-top: 1.1rem;
+}
+
+@keyframes esp-panel-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Safári (reaproveita .as-split) */
+.esp-story .as-split-copy {
+  max-width: 40rem;
+}
+
+.esp-species,
+.esp-chip-list {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+
+.esp-species li,
+.esp-chip-list li {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid rgba(63, 67, 40, 0.22);
+  font-size: 0.88rem;
+  color: #3F4328;
+  background: rgba(255, 253, 247, 0.7);
+}
+
+.esp-gallery-section .section-container,
+.esp-includes .section-container,
+.esp-close .section-container {
+  max-width: 72rem;
+}
+
+.esp-steps .as-rhythm-step {
+  flex: 0 0 2rem;
+}
+
+.esp-gallery-section .esp-chip-list {
+  margin-top: 0.5rem;
+}
+
+/* Roteiro */
+.esp-steps {
+  list-style: none;
+  margin: clamp(1.75rem, 4vw, 2.5rem) 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 48rem;
+}
+
+.esp-step {
+  border: 1px solid var(--border-color);
+  background: #FFFDF7;
+  transition: border-color 200ms ease;
+}
+
+.esp-step[open] {
+  border-color: rgba(184, 166, 106, 0.55);
+}
+
+.esp-step summary,
+.esp-faq-item summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.esp-step summary::-webkit-details-marker,
+.esp-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.esp-step summary {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+}
+
+.esp-step-title {
+  flex: 1 1 auto;
+  font-family: var(--font-title);
+  font-size: clamp(1.15rem, 1rem + 0.5vw, 1.4rem);
+}
+
+.esp-step summary::after,
+.esp-faq-item summary::after {
+  content: "+";
+  flex: 0 0 auto;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: #B8A66A;
+  transition: transform 200ms ease;
+}
+
+.esp-step[open] summary::after,
+.esp-faq-item[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.esp-step-body {
+  padding: 0 1.25rem 1.25rem 3.6rem;
+}
+
+.esp-step-body p {
+  margin: 0 0 0.6rem;
+  line-height: 1.7;
+}
+
+/* O que inclui */
+.esp-contact-steps {
+  margin: 0.85rem 0 0;
+  padding-left: 1.25rem;
+  display: grid;
+  gap: 0.85rem;
+  line-height: 1.6;
+}
+
+.esp-contact-steps li::marker {
+  color: #B8A66A;
+}
+
+/* Planejamentos: cards emoldurados */
+.esp-offers {
+  background: var(--surface-green-mist, #E8EAE0);
+}
+
+.esp-offers .section-container {
+  max-width: 72rem;
+}
+
+.esp-offers-mount {
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+.esp-offers-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.25rem, 3vw, 2rem);
+}
+
+.esp-offer-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0.75rem;
+  background: #FFFDF7;
+  border: 1px solid rgba(184, 166, 106, 0.55);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 14px 32px -22px rgba(63, 67, 40, 0.45);
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 260ms ease;
+}
+
+.esp-offer-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 22px 40px -22px rgba(63, 67, 40, 0.5);
+}
+
+.esp-offer-frame {
+  display: block;
+  padding: 0.85rem;
+  background: #F1EADA;
+  border: 1px solid rgba(63, 67, 40, 0.14);
+}
+
+.esp-offer-mat {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #3F4328;
+  box-shadow: 0 0 0 1px rgba(63, 67, 40, 0.18);
+}
+
+.esp-offer-mat img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.esp-offer-card:hover .esp-offer-mat img {
+  transform: scale(1.04);
+}
+
+.esp-offer-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: 1.25rem 0.6rem 0.6rem;
+}
+
+.esp-offer-tags {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 0.7rem;
+  padding: 0;
+}
+
+.esp-offer-tags li {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-primary, #5C5E2E);
+}
+
+.esp-offer-tags li + li::before {
+  content: "·";
+  margin-right: 0.4rem;
+  color: #B8A66A;
+}
+
+.esp-offer-title {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
+  line-height: 1.15;
+}
+
+.esp-offer-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.esp-offer-title a:hover {
+  text-decoration: underline;
+  text-decoration-color: #B8A66A;
+  text-underline-offset: 4px;
+}
+
+.esp-offer-meta {
+  margin: 0.45rem 0 0;
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.esp-offer-desc {
+  margin: 0.8rem 0 0;
+  line-height: 1.6;
+}
+
+.esp-offer-price {
+  margin: auto 0 0;
+  padding-top: 1.25rem;
+  color: var(--color-text-muted);
+}
+
+.esp-offer-price strong {
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: 1.7rem;
+  color: #3F4328;
+}
+
+.esp-offer-from,
+.esp-offer-unit {
+  font-size: 0.85rem;
+}
+
+.esp-offer-ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.esp-offer-ctas .btn-primary,
+.esp-offer-ctas .btn-outline {
+  flex: 1 1 9rem;
+  justify-content: center;
+  min-height: 44px;
+  text-align: center;
+}
+
+.esp-offer-ctas .btn-outline {
+  border-color: rgba(63, 67, 40, 0.3);
+}
+
+.esp-offers-empty {
+  padding: clamp(1.75rem, 4vw, 2.5rem);
+  background: #FFFDF7;
+  border: 1px dashed rgba(184, 166, 106, 0.8);
+}
+
+.esp-offers-empty p {
+  margin: 0 0 1.25rem;
+  max-width: 36rem;
+  line-height: 1.7;
+}
+
+.esp-offers-note {
+  margin: 1.5rem 0 0;
+  max-width: 40rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+/* FAQ */
+.esp-faq-inner {
+  max-width: 52rem;
+}
+
+.esp-faq-list {
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  border-top: 1px solid var(--border-color);
+}
+
+.esp-faq-item {
+  border-bottom: 1px solid var(--border-color);
+}
+
+.esp-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 56px;
+  padding: 0.9rem 0;
+  font-size: 1.08rem;
+}
+
+.esp-faq-item p {
+  margin: 0 0 1.1rem;
+  max-width: 42rem;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 960px) {
+  .esp-regions-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .esp-map {
+    max-width: 34rem;
+    margin: 0 auto;
+  }
+
+  .esp-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .esp-offers-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .esp-page {
+    --esp-header-h: 5.2rem;
+  }
+
+  .esp-hero-content {
+    padding-bottom: 5.5rem;
+  }
+
+  .esp-hero-title {
+    font-size: clamp(2.1rem, 8.5vw, 2.8rem);
+  }
+
+  .esp-hero-chips li {
+    font-size: 0.8rem;
+  }
+
+  .esp-nav-cta {
+    display: none;
+  }
+
+  .esp-step-body {
+    padding-left: 1.25rem;
+  }
+
+  .esp-pin-label {
+    font-size: 0.74rem;
+    padding: 0.15rem 0.4rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .esp-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esp-region-panel.is-active,
+  .esp-offer-card,
+  .esp-offer-mat img,
+  .esp-pin-dot,
+  .esp-pin-dot::after {
     animation: none !important;
     transition: none !important;
     transform: none !important;
