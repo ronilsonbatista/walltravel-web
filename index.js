@@ -1,4 +1,4 @@
-import { 
+import {
   getOrderedHeroSlides, 
   getCategories,
   getFeaturedCategories,
@@ -33,7 +33,7 @@ import {
   bindAnalyticsPageHooks,
 } from './data/storefront-events.js';
 import { getWhatsappNumber } from './data/platform-api.js';
-import { buildWhatsAppCTA, hydrateWhatsAppCTAs } from './data/whatsapp-cta.js';
+import { buildWhatsAppCTA, hydrateWhatsAppCTA, hydrateWhatsAppCTAs } from './data/whatsapp-cta.js';
 import { publicPackageTags } from './data/platform-api.js';
 import { formatFixedDateRange, hasFixedDates } from './data/fixed-dates.js';
 import {
@@ -111,6 +111,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const bootPathEarly = window.location.pathname;
   const bootIsHomeEarly = bootPathEarly === "/" || bootPathEarly === "/index.html";
 
+  const isEspecialPath = (path) => /^\/especiais\/[^/]+\/?$/.test(path);
+
   const viewIdForPath = (path) => {
     if (path === "/vitrine" || path === "/vitrine/") return "vitrine-view";
     if (path.startsWith("/vitrine/")) return "category-view";
@@ -129,6 +131,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     if (path === "/privacidade" || path === "/privacidade/") return "privacidade-view";
     if (path === AFRICA_SUL_PATH || path === `${AFRICA_SUL_PATH}/`) return "africa-sul-view";
+    if (isEspecialPath(path)) return "especial-view";
     return null;
   };
 
@@ -158,6 +161,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       id !== "como-funciona-view" &&
       id !== "institucional-view" &&
       id !== "africa-sul-view" &&
+      id !== "especial-view" &&
       id !== "privacidade-view" &&
       !el.querySelector(".wt-route-shell") &&
       el.children.length === 0
@@ -211,7 +215,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     bootIsHomeEarly ||
     bootPathEarly.startsWith("/vitrine") ||
     bootPathEarly.startsWith("/pacote/") ||
-    bootPathEarly.startsWith("/viagens/");
+    bootPathEarly.startsWith("/viagens/") ||
+    bootPathEarly.startsWith("/especiais/");
   const needsGroupsNow =
     bootIsHomeEarly || bootPathEarly === "/grupos" || bootPathEarly.startsWith("/grupos/");
 
@@ -790,7 +795,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   const institucionalViewEl = document.getElementById('institucional-view');
   const africaSulViewEl = document.getElementById('africa-sul-view');
   const privacidadeView = document.getElementById('privacidade-view');
+  const especialViewEl = document.getElementById('especial-view');
   let africaSulCleanup = null;
+  let especialCleanup = null;
 
   /** Bumps on every navigation so late async paints cannot flash the previous slug. */
   let routeToken = 0;
@@ -813,6 +820,21 @@ document.addEventListener('DOMContentLoaded', async () => {
       africaSulCleanup = null;
     }
     if (africaSulViewEl) africaSulViewEl.style.display = 'none';
+    if (typeof especialCleanup === "function") {
+      especialCleanup();
+      especialCleanup = null;
+    }
+    if (especialViewEl) especialViewEl.style.display = 'none';
+    document.getElementById('esp-jsonld')?.remove();
+    document.querySelector('link[rel="canonical"][data-esp]')?.remove();
+    const espRobots = document.querySelector('meta[name="robots"]');
+    if (espRobots && espRobots.hasAttribute('data-esp-created')) {
+      espRobots.remove();
+    } else if (espRobots && espRobots.hasAttribute('data-esp-prev')) {
+      espRobots.content = espRobots.getAttribute('data-esp-prev');
+      espRobots.removeAttribute('data-esp-prev');
+    }
+    document.querySelector('meta[name="robots"][data-esp]')?.remove();
     if (privacidadeView) privacidadeView.style.display = 'none';
     
     // Clean up any sticky bottom bar that might be active
@@ -1262,6 +1284,73 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   };
 
+  /**
+   * Curadorias "Especiais": o Edge já entrega o HTML pré-renderizado (SEO/Ads).
+   * Os módulos só carregam nesta rota (fora do bundle principal). Em navegação
+   * SPA montamos o HTML; quando já veio pré-renderizado, só atualizamos as
+   * ofertas com os dados reais da vitrine.
+   */
+  const mountEspecial = async (path, token) => {
+    const view = especialViewEl;
+    if (!view) return null;
+    const [registry, render, bind, offersMod] = await Promise.all([
+      import('./data/especiais/index.js'),
+      import('./data/especiais/render.js'),
+      import('./data/especiais/bind.js'),
+      import('./data/especiais/offers.js'),
+    ]);
+    if (!isCurrentRoute(token)) return null;
+    const config = registry.getEspecialByPath(path);
+    if (!config) return null;
+
+    const section = render.especialOffersSection(config);
+    const all = typeof getVitrinePackages === "function" ? getVitrinePackages() : [];
+    const offers = offersMod.selectEspecialOffers(section?.slugs || [], all);
+
+    const ssr = view.querySelector(`[data-esp-page="${config.slug}"]`);
+    if (!ssr) {
+      view.innerHTML = render.renderEspecialPage(config, { offers });
+    } else {
+      const mount = view.querySelector('[data-esp-offers-mount]');
+      if (mount && section && (offers.length || !mount.children.length)) {
+        mount.innerHTML = render.renderOffersList(config, section, offers);
+      }
+    }
+    hydrateWhatsAppCTAs(view);
+    especialCleanup = bind.bindEspecialPage(view, { bindHeroCarousel: bindAfricaSulHeroCarousel });
+
+    const origin = window.location.origin;
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
+    }
+    canonical.href = `${origin}${config.path}`;
+    canonical.setAttribute('data-esp', '1');
+    if (!config.publicado) {
+      let robots = document.querySelector('meta[name="robots"]');
+      if (!robots) {
+        robots = document.createElement('meta');
+        robots.name = 'robots';
+        robots.setAttribute('data-esp-created', '1');
+        document.head.appendChild(robots);
+      } else if (!robots.hasAttribute('data-esp-prev')) {
+        robots.setAttribute('data-esp-prev', robots.content);
+      }
+      robots.content = 'noindex, nofollow';
+    }
+    let ld = document.getElementById('esp-jsonld');
+    if (!ld) {
+      ld = document.createElement('script');
+      ld.type = 'application/ld+json';
+      ld.id = 'esp-jsonld';
+      document.head.appendChild(ld);
+    }
+    ld.textContent = render.buildEspecialJsonLd(config, { origin, offers });
+    return config;
+  };
+
   // Route router logic
   const handleRouting = async () => {
     const routeSearch = window.location.search || "";
@@ -1411,6 +1500,22 @@ document.addEventListener('DOMContentLoaded', async () => {
           AFRICA_SUL_DESCRIPTION,
           AFRICA_SUL_OG_IMAGE_PATH
         );
+      } else if (isEspecialPath(path)) {
+        header.classList.add('scrolled');
+        const especial = await mountEspecial(path, token);
+        if (!isCurrentRoute(token)) return;
+        if (especial) {
+          if (especialViewEl) especialViewEl.style.display = 'block';
+          updateSEO(especial.seo.title, especial.seo.description, especial.seo.ogImage);
+        } else {
+          resetRouteView(packageView, { label: "" });
+          packageView.style.display = 'block';
+          renderEmptyState(
+            packageView,
+            "Página não encontrada",
+            "O endereço que você tentou abrir não existe ou foi removido."
+          );
+        }
       } else if (path === '/privacidade' || path === '/privacidade/') {
         header.classList.add('scrolled');
         if (privacidadeView) {
@@ -1491,6 +1596,16 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     }
 
+    if (path.startsWith("/especiais/")) {
+      pageType = "DESTINO";
+      context = "site";
+      entityName =
+        document.querySelector("[data-esp-page]")?.getAttribute("data-esp-entity") || "";
+      float.setAttribute("data-wa-utm", "");
+    } else {
+      float.removeAttribute("data-wa-utm");
+    }
+
     const hideFloat = path === "/institucional" || path === "/institucional/";
     float.toggleAttribute("hidden", hideFloat);
     if (hideFloat) {
@@ -1508,6 +1623,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     else float.removeAttribute("data-wa-entity");
     float.removeAttribute("data-wa-message");
     hydrateWhatsAppCTAs(float);
+    // The float is the root of this call, so hydrateWhatsAppCTAs(float) skips it.
+    // Only the especiais route (and the first route after leaving it) rebuilds its link.
+    const onEspecial = path.startsWith("/especiais/");
+    if (onEspecial || float.dataset.espHydrated) {
+      hydrateWhatsAppCTA(float);
+      if (onEspecial) float.dataset.espHydrated = "1";
+      else delete float.dataset.espHydrated;
+    }
   }
 
   // Click interceptor for SPA navigation
@@ -1563,6 +1686,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           path.startsWith('/como-funciona') ||
           path.startsWith('/institucional') ||
           path.startsWith('/destinos') ||
+          path.startsWith('/especiais') ||
           path.startsWith('/privacidade')
         ) {
           e.preventDefault();

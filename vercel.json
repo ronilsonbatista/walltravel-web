@@ -126,6 +126,14 @@
       "source": "/destinos/africa-do-sul/",
       "destination": "/api/africa-sul-document"
     },
+    {
+      "source": "/especiais/:slug",
+      "destination": "/api/especial-document?slug=:slug"
+    },
+    {
+      "source": "/especiais/:slug/",
+      "destination": "/api/especial-document?slug=:slug"
+    },
     { "source": "/((?!assets/|api/).*)", "destination": "/" }
   ]
 }

@@ -5,6 +5,8 @@
  */
 
 import { getWhatsappNumber } from "./platform-api.js";
+import { readUtm } from "./storefront-events.js";
+import { appendUtmRef } from "./especiais/attribution.js";
 
 /** @typedef {'vitrine' | 'grupo' | 'site'} WhatsAppContext */
 
@@ -160,22 +162,36 @@ export function buildWhatsAppCTA(opts = {}) {
   };
 }
 
-/** Apply buildWhatsAppCTA() to elements with [data-wa-cta]. */
+/**
+ * Apply buildWhatsAppCTA() to one [data-wa-cta] element.
+ * Elements with [data-wa-utm] carry the visitor's utm parameters (Google Ads,
+ * paid traffic) as a short "(ref: ...)" line at the end of the message.
+ */
+export function hydrateWhatsAppCTA(el) {
+  const opts = {
+    source: el.getAttribute("data-wa-source") || "storefront",
+    pageType: el.getAttribute("data-wa-page-type") || "HOME",
+    path: el.getAttribute("data-wa-path") || undefined,
+    placement: el.getAttribute("data-wa-placement") || undefined,
+    customMessage: el.getAttribute("data-wa-message") || undefined,
+    context: el.getAttribute("data-wa-context") || undefined,
+    entity: el.getAttribute("data-wa-entity")
+      ? { name: el.getAttribute("data-wa-entity") }
+      : null,
+  };
+  let cta = buildWhatsAppCTA(opts);
+  if (el.hasAttribute("data-wa-utm")) {
+    const withRef = appendUtmRef(cta.message, readUtm());
+    if (withRef !== cta.message) {
+      cta = buildWhatsAppCTA({ ...opts, customMessage: withRef });
+    }
+  }
+  el.setAttribute("href", cta.href);
+  el.setAttribute("data-storefront-cta", el.getAttribute("data-storefront-cta") || "whatsapp");
+  el.setAttribute("data-wa-analytics", JSON.stringify(cta.analytics));
+}
+
+/** Apply hydrateWhatsAppCTA() to every [data-wa-cta] below root. */
 export function hydrateWhatsAppCTAs(root = document) {
-  root.querySelectorAll("[data-wa-cta]").forEach((el) => {
-    const cta = buildWhatsAppCTA({
-      source: el.getAttribute("data-wa-source") || "storefront",
-      pageType: el.getAttribute("data-wa-page-type") || "HOME",
-      path: el.getAttribute("data-wa-path") || undefined,
-      placement: el.getAttribute("data-wa-placement") || undefined,
-      customMessage: el.getAttribute("data-wa-message") || undefined,
-      context: el.getAttribute("data-wa-context") || undefined,
-      entity: el.getAttribute("data-wa-entity")
-        ? { name: el.getAttribute("data-wa-entity") }
-        : null,
-    });
-    el.setAttribute("href", cta.href);
-    el.setAttribute("data-storefront-cta", el.getAttribute("data-storefront-cta") || "whatsapp");
-    el.setAttribute("data-wa-analytics", JSON.stringify(cta.analytics));
-  });
+  root.querySelectorAll("[data-wa-cta]").forEach(hydrateWhatsAppCTA);
 }

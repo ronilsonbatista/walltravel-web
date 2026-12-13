@@ -4,6 +4,7 @@
  */
 
 import { CANONICAL_ORIGIN } from "../data/og-meta-server.js";
+import { listEspecialPaths } from "../data/especiais/index.js";
 
 export const config = { runtime: "edge" };
 
@@ -14,6 +15,7 @@ const STATIC_PATHS = [
   "/como-funciona",
   "/privacidade",
   "/destinos/africa-do-sul",
+  ...listEspecialPaths(),
 ];
 
 function platformApiBase() {
