@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { AFRICA_ESPECIAL, AFRICA_OFFER_SLUGS } from "../data/especiais/africa.js";
+import { AFRICA_ESPECIAL, AFRICA_OFFER_SLUGS, PUBLICADO } from "../data/especiais/africa.js";
 import {
   ESPECIAIS,
   getEspecialByPath,
@@ -86,7 +86,10 @@ describe("Especiais WallTravel registry", () => {
     assert.equal(getEspecialByPath("/especiais/africa"), ESPECIAIS.africa);
     assert.equal(getEspecialBySlug("africa"), ESPECIAIS.africa);
     assert.equal(getEspecialBySlug("__proto__"), null);
-    assert.deepEqual(listEspecialPaths(), ["/especiais/africa"]);
+    assert.equal(PUBLICADO, false);
+    assert.equal(AFRICA_ESPECIAL.publicado, PUBLICADO);
+    assert.deepEqual(listEspecialPaths(), []);
+    assert.deepEqual(listEspecialPaths({ africa: { ...AFRICA_ESPECIAL, publicado: true } }), ["/especiais/africa"]);
   });
 
   it("keeps the offer list in one provisional, easy to swap array", () => {
@@ -250,6 +253,22 @@ describe("Especiais SEO", () => {
     assert.match(out, /data-esp-offers-state="ready"/);
   });
 
+  it("marks the document noindex while unpublished and drops the tag once published", () => {
+    const opts = { origin: "https://www.walltravel.com.br", offers: [] };
+    const hidden = applyEspecialDocument(indexHtml, AFRICA_ESPECIAL, opts);
+    assert.equal((hidden.match(/<meta name="robots"/g) || []).length, 1);
+    assert.match(hidden, /<meta name="robots" content="noindex, nofollow"/);
+    const withStaging = applyEspecialDocument(
+      indexHtml.replace("</head>", '<meta name="robots" content="index, follow"></head>'),
+      AFRICA_ESPECIAL,
+      opts,
+    );
+    assert.equal((withStaging.match(/<meta name="robots"/g) || []).length, 1);
+    assert.doesNotMatch(withStaging, /index, follow/);
+    const live = applyEspecialDocument(indexHtml, { ...AFRICA_ESPECIAL, publicado: true }, opts);
+    assert.doesNotMatch(live, /name="robots"[^>]*noindex/);
+  });
+
   it("demotes static H1s of other views without touching other markup", () => {
     assert.equal(demoteStaticH1('<h1 class="a">x</h1><p>y</p>'), '<h2 class="a">x</h2><p>y</p>');
     assert.equal((demoteStaticH1(indexHtml).match(/<h1[\s>]/g) || []).length, 0);
@@ -296,6 +315,9 @@ describe("Especiais edge document", () => {
     assert.equal(res.status, 200);
     assert.equal(res.headers.get("x-walltravel-especial"), "africa");
     assert.match(res.headers.get("cache-control"), /s-maxage=300/);
+    assert.equal(res.headers.get("x-robots-tag"), "noindex, nofollow");
+    assert.equal((body.match(/<meta name="robots"/g) || []).length, 1);
+    assert.match(body, /<meta name="robots" content="noindex, nofollow"/);
     assert.match(body, /<h1[^>]*>África do Sul: safári no Kruger e Cidade do Cabo<\/h1>/);
     assert.equal((body.match(/<h1[\s>]/g) || []).length, 1);
     assert.match(body, /Safári \+ Cidade do Cabo/);
@@ -340,7 +362,14 @@ describe("Especiais routing wiring", () => {
     assert.ok(sources.includes("/especiais/:slug/"));
   });
 
-  it("lists the page in the sitemap and keeps the institutional page untouched", () => {
+  it("keeps the page out of menus, existing pages and the /especiais redirect while unpublished", () => {
+    assert.equal(vercel.redirects.some((r) => String(r.source).startsWith("/especiais")), false);
+    for (const [name, text] of [["index.html", indexHtml], ["index.js", app]]) {
+      assert.doesNotMatch(text, /href=["'`]\/especiais/, name);
+    }
+  });
+
+  it("lists the page in the sitemap only when published, and keeps the institutional page untouched", () => {
     assert.match(sitemap, /listEspecialPaths\(\)/);
     assert.match(sitemap, /"\/destinos\/africa-do-sul"/);
     assert.ok(vercel.rewrites.some((r) => r.source === "/destinos/africa-do-sul" && r.destination === "/api/africa-sul-document"));

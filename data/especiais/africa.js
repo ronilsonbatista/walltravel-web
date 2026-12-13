@@ -43,8 +43,17 @@ const SOUTH_AFRICA_OUTLINE = [
 const WA_MESSAGE =
   "Olá! Vim pela página Especiais WallTravel: África e quero planejar minha viagem para a África do Sul com a equipe.";
 
+/**
+ * Controle de publicação. Enquanto for false, a página fica fora do índice:
+ * noindex (meta e header, inclusive no pré-render do Edge) e fora do sitemap.
+ * Para publicar: PUBLICADO = true e, se quiser, restaurar o redirect
+ * /especiais -> /especiais/africa no vercel.json.
+ */
+export const PUBLICADO = false;
+
 export const AFRICA_ESPECIAL = {
   slug: "africa",
+  publicado: PUBLICADO,
   path: "/especiais/africa",
   entity: "Especiais WallTravel: África",
   whatsappMessage: WA_MESSAGE,

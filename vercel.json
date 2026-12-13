@@ -36,11 +36,6 @@
   ],
   "redirects": [
     {
-      "source": "/especiais",
-      "destination": "/especiais/africa",
-      "permanent": false
-    },
-    {
       "source": "/institucional-2",
       "destination": "/institucional",
       "permanent": true

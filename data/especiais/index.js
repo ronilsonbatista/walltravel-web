@@ -34,6 +34,13 @@ export function getEspecialBySlug(slug) {
   return Object.prototype.hasOwnProperty.call(ESPECIAIS, slug) ? ESPECIAIS[slug] : null;
 }
 
-export function listEspecialPaths() {
-  return Object.values(ESPECIAIS).map((c) => c.path);
+/** Páginas publicadas: as únicas que entram no sitemap. */
+export function listEspecialPaths(registry = ESPECIAIS) {
+  return Object.values(registry)
+    .filter((c) => c.publicado)
+    .map((c) => c.path);
+}
+
+export function isEspecialIndexable(config) {
+  return Boolean(config?.publicado);
 }

@@ -104,6 +104,7 @@ export default async function handler(request) {
         "cache-control":
           "public, max-age=0, s-maxage=300, stale-while-revalidate=3600",
         "x-walltravel-especial": especial.slug,
+        ...(especial.publicado ? {} : { "x-robots-tag": "noindex, nofollow" }),
       },
     });
   } catch {

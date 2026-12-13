@@ -48,6 +48,9 @@ export function applyEspecialDocument(html, config, { origin, offers = [] } = {}
   const siteOrigin = String(origin || CANONICAL_ORIGIN).replace(/\/$/, "");
   const meta = especialMeta(config, siteOrigin);
   let out = applyStaticShareDocument(demoteStaticH1(html), meta);
+  if (!config.publicado) {
+    out = out.replace(/<meta\s+name=["']robots["'][^>]*>\s*/gi, "");
+  }
 
   const hero = (config.sections || []).find((s) => s.type === "hero");
   const first = hero?.slides?.[0];
@@ -55,6 +58,7 @@ export function applyEspecialDocument(html, config, { origin, offers = [] } = {}
     ? `<link rel="preload" as="image" href="${escapeHtmlAttr(first.webp || first.src)}"${first.webp ? ' type="image/webp"' : ""} fetchpriority="high">`
     : "";
   const headExtra = [
+    config.publicado ? "" : `<meta name="robots" content="noindex, nofollow" data-esp="1">`,
     `<link rel="canonical" href="${escapeHtmlAttr(meta.pageUrl)}" data-esp="1">`,
     preload,
     `<script type="application/ld+json" id="esp-jsonld">${buildEspecialJsonLd(config, { origin: siteOrigin, offers })}</script>`,
