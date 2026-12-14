@@ -9158,7 +9158,14 @@ html.wt-route-institucional .whatsapp-float {
 }
 
 .esp-hero-content {
-  max-width: 48rem;
+  max-width: 72rem;
+  padding-bottom: clamp(4.5rem, 7vw, 6rem);
+}
+
+.esp-hero .breadcrumb {
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  font-size: 0.74rem;
+  opacity: 0.8;
 }
 
 .esp-hero .breadcrumb--light span {
@@ -9166,46 +9173,39 @@ html.wt-route-institucional .whatsapp-float {
 }
 
 .esp-hero .as-gold-rule {
-  margin: 1.6rem 0 1.25rem;
-}
-
-.esp-hero-kicker {
-  margin-top: 0;
-  font-size: 0.82rem;
-  font-family: inherit;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #B8A66A;
+  margin: 1.75rem 0 1.4rem;
 }
 
 .esp-hero-title {
-  margin: 0.6rem 0 0;
+  margin: 0;
   font-family: var(--font-title);
   font-weight: 400;
-  font-size: clamp(2.35rem, 1.3rem + 3.6vw, 4.6rem);
-  line-height: 1.04;
-  letter-spacing: -0.03em;
-  max-width: 14ch;
+  font-size: clamp(2rem, 1.2rem + 2.6vw, 3.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  max-width: 22ch;
+  text-wrap: balance;
   color: #F6F1E8;
 }
 
-.esp-hero-chips {
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1.4rem 0 0;
-  padding: 0;
+.esp-nobr {
+  white-space: nowrap;
 }
 
-.esp-hero-chips li {
-  padding: 0.4rem 0.85rem;
-  border: 1px solid rgba(246, 241, 232, 0.4);
-  background: rgba(22, 23, 15, 0.28);
-  color: #F6F1E8;
-  font-size: 0.86rem;
-  letter-spacing: 0.02em;
-  backdrop-filter: blur(6px);
+.esp-hero .as-hero-lede {
+  max-width: 28rem;
+}
+
+.esp-hero .as-hero-cta {
+  margin-top: 2.25rem;
+}
+
+.esp-hero-progress {
+  position: absolute;
+  left: var(--page-gutter);
+  bottom: 1.5rem;
+  width: min(9rem, 40%);
+  flex: none;
 }
 
 /* Navegação por seções */
@@ -9284,7 +9284,7 @@ html.wt-route-institucional .whatsapp-float {
 
 /* Visão geral */
 .esp-facts {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
 }
 
 /* Regiões e mapa */
@@ -9894,15 +9894,16 @@ html.wt-route-institucional .whatsapp-float {
   }
 
   .esp-hero-content {
-    padding-bottom: 5.5rem;
+    padding-bottom: 5rem;
+  }
+
+  .esp-hero .breadcrumb {
+    margin-bottom: 2rem;
   }
 
   .esp-hero-title {
-    font-size: clamp(2.1rem, 8.5vw, 2.8rem);
-  }
-
-  .esp-hero-chips li {
-    font-size: 0.8rem;
+    font-size: clamp(1.75rem, 7vw, 2.4rem);
+    max-width: none;
   }
 
   .esp-nav-cta {

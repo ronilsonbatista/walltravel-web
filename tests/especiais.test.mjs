@@ -123,7 +123,9 @@ describe("Especiais page markup", () => {
 
   it("has exactly one H1 and keyword headings in anchored sections", () => {
     assert.equal((page.match(/<h1[\s>]/g) || []).length, 1);
-    assert.match(page, /<h1[^>]*id="esp-hero-title"[^>]*>África do Sul: safári no Kruger e Cidade do Cabo<\/h1>/);
+    const h1 = page.match(/<h1[^>]*id="esp-hero-title"[^>]*>([\s\S]*?)<\/h1>/)[1];
+    assert.equal(h1.replace(/<[^>]+>/g, ""), "África do Sul: safári no Kruger, Joanesburgo, Garden Route e Cidade do Cabo");
+    assert.match(h1, /<span class="esp-nobr">Garden Route<\/span>/);
     for (const id of ["regioes", "safari-kruger", "cidade-do-cabo", "roteiro", "incluso", "planejamentos", "perguntas"]) {
       assert.match(page, new RegExp(`<section[^>]*id="${id}"`), `missing #${id}`);
       assert.match(page, new RegExp(`href="#${id}"`), `nav sem link para #${id}`);
@@ -134,11 +136,28 @@ describe("Especiais page markup", () => {
     assert.equal(new Set(ids).size, ids.length, "ids duplicados");
   });
 
+  it("keeps the hero down to breadcrumb, title, one supporting line and two CTAs", () => {
+    const hero = page.match(/<header class="as-hero esp-hero"[\s\S]*?<\/header>/)[0];
+    assert.doesNotMatch(hero, /esp-hero-chips|esp-hero-kicker|as-hero-counter/);
+    assert.equal((hero.match(/<p class="as-hero-lede"/g) || []).length, 1);
+    assert.equal((hero.match(/<a class="btn-primary"/g) || []).length, 1);
+    assert.equal((hero.match(/data-esp-scroll/g) || []).length, 1);
+    const lede = hero.match(/<p class="as-hero-lede">([^<]*)<\/p>/)[1];
+    assert.ok(lede.length <= 100, `lede longo demais: ${lede.length}`);
+  });
+
+  it("moves the former hero chips into the overview facts", () => {
+    const stats = page.match(/<section[^>]*id="visao-geral"[\s\S]*?<\/section>/)[0];
+    for (const text of ["Rio ou São Paulo", "Tudo incluído", "Assessoria"]) {
+      assert.match(stats, new RegExp(text), `visão geral sem "${text}"`);
+    }
+  });
+
   it("reuses the hero carousel contract of the institutional page", () => {
     assert.match(page, /data-as-hero-carousel/);
     assert.equal((page.match(/data-as-hero-slide=/g) || []).length, 6);
     assert.match(page, /data-as-hero-progress/);
-    assert.match(page, /data-as-hero-counter/);
+    assert.doesNotMatch(page, /data-as-hero-counter/);
   });
 
   it("wires every WhatsApp CTA with utm support and page context", () => {
@@ -243,7 +262,7 @@ describe("Especiais SEO", () => {
       origin: "https://www.walltravel.com.br",
       offers: mapped,
     });
-    assert.match(out, /<title>Viagem para a África do Sul: safári no Kruger e Cidade do Cabo \| WallTravel<\/title>/);
+    assert.match(out, /<title>África do Sul: safári no Kruger, Joanesburgo, Garden Route e Cidade do Cabo \| WallTravel<\/title>/);
     assert.match(out, /rel="canonical" href="https:\/\/www\.walltravel\.com\.br\/especiais\/africa"/);
     assert.match(out, /property="og:url" content="https:\/\/www\.walltravel\.com\.br\/especiais\/africa"/);
     assert.match(out, /<script type="application\/ld\+json" id="esp-jsonld">/);
@@ -318,7 +337,10 @@ describe("Especiais edge document", () => {
     assert.equal(res.headers.get("x-robots-tag"), "noindex, nofollow");
     assert.equal((body.match(/<meta name="robots"/g) || []).length, 1);
     assert.match(body, /<meta name="robots" content="noindex, nofollow"/);
-    assert.match(body, /<h1[^>]*>África do Sul: safári no Kruger e Cidade do Cabo<\/h1>/);
+    assert.equal(
+      body.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)[1].replace(/<[^>]+>/g, ""),
+      "África do Sul: safári no Kruger, Joanesburgo, Garden Route e Cidade do Cabo",
+    );
     assert.equal((body.match(/<h1[\s>]/g) || []).length, 1);
     assert.match(body, /Safári \+ Cidade do Cabo/);
     assert.ok(seen.some((u) => u.endsWith("/api/public/storefront/cidade-do-cabo")));
