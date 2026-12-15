@@ -58,15 +58,17 @@ export const AFRICA_ESPECIAL = {
   entity: "Especiais WallTravel: África",
   whatsappMessage: WA_MESSAGE,
   seo: {
-    title: "Viagem para a África do Sul: safári no Kruger e Cidade do Cabo | WallTravel",
+    title: "África do Sul: safári no Kruger, Joanesburgo, Garden Route e Cidade do Cabo | WallTravel",
     description:
-      "Planejamentos para a África do Sul com safári no Kruger em lodge sofisticado, tudo incluído, e Cidade do Cabo com vinícolas. Voos saindo de Rio ou São Paulo.",
+      "Planejamentos para a África do Sul: safári no Kruger em lodge tudo incluído, Joanesburgo, Garden Route e Cidade do Cabo. Voos saindo do Rio ou de São Paulo.",
     ogImage: "/images/vitrine/africa-do-sul.jpg",
     keywords: [
       "viagem para a África do Sul",
       "safári na África do Sul",
       "safári no Kruger",
       "Cidade do Cabo",
+      "Joanesburgo",
+      "Garden Route",
       "vinícolas Stellenbosch",
       "lodge all inclusive Kruger",
     ],
@@ -80,17 +82,11 @@ export const AFRICA_ESPECIAL = {
     {
       type: "hero",
       id: "topo",
-      kicker: "Especiais WallTravel",
-      title: "África do Sul: safári no Kruger e Cidade do Cabo",
-      lede:
-        "Lodge sofisticado no Kruger, tudo incluído e 6 safáris em 3 noites. Depois, 3 noites na Cidade do Cabo, entre vinícolas, praias e paisagens.",
+      title: "África do Sul: safári no Kruger, Joanesburgo, Garden Route e Cidade do Cabo",
+      titleKeep: ["África do Sul:", "safári no Kruger,", "Garden Route", "Cidade do Cabo"],
+      lede: "Planejamento com a equipe WallTravel, do lodge no Kruger às vinícolas do Cabo.",
       primaryCta: { label: "Falar com um especialista", placement: "hero" },
       secondaryCta: { label: "Ver planejamentos", href: "#planejamentos" },
-      chips: [
-        "Voos saindo de Rio ou São Paulo",
-        "Tudo incluído no lodge",
-        "Assessoria antes e durante",
-      ],
       slides: [
         {
           src: "/images/vitrine/africa-do-sul.jpg",
@@ -116,6 +112,7 @@ export const AFRICA_ESPECIAL = {
       items: [
         { value: "6 safáris", label: "em 3 noites no Kruger" },
         { value: "3 noites", label: "na Cidade do Cabo" },
+        { value: "Tudo incluído", label: "no lodge do Kruger" },
         { value: "Rio ou São Paulo", label: "saída dos voos" },
         { value: "Assessoria", label: "antes e durante a viagem" },
       ],

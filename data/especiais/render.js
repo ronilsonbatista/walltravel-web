@@ -85,10 +85,19 @@ function sectionHead({ kicker, title, body, titleId, tag = "h2", inverse = false
     ${body ? `<p class="as-body${inverse ? " as-body--inverse" : ""} esp-lede" data-reveal>${e(body)}</p>` : ""}`;
 }
 
+/** Título escapado, com as expressões de `titleKeep` protegidas contra quebra de linha. */
+function heroTitleHtml(s) {
+  let html = e(s.title);
+  for (const phrase of s.titleKeep || []) {
+    const safe = e(phrase);
+    html = html.split(safe).join(`<span class="esp-nobr">${safe}</span>`);
+  }
+  return html;
+}
+
 function renderHero(config, s) {
   const slides = s.slides || [];
   const total = slides.length;
-  const pad2 = (n) => String(n).padStart(2, "0");
   const slideHtml = slides
     .map((slide, i) => {
       if (i === 0) {
@@ -121,7 +130,6 @@ function renderHero(config, s) {
       return `${sep}<span>${e(c.name)}</span>`;
     })
     .join("");
-  const chips = (s.chips || []).map((c) => `<li>${e(c)}</li>`).join("");
 
   return `
       <header class="as-hero esp-hero" id="${e(s.id)}" aria-labelledby="esp-hero-title">
@@ -129,19 +137,14 @@ function renderHero(config, s) {
         <div class="as-hero-veil" aria-hidden="true"></div>
         <div class="as-hero-content section-container esp-hero-content">
           <nav class="breadcrumb breadcrumb--light" aria-label="Breadcrumb">${crumbs}</nav>
-          <p class="as-brand esp-hero-kicker">${e(s.kicker)}</p>
-          <h1 class="esp-hero-title" id="esp-hero-title">${e(s.title)}</h1>
+          <h1 class="esp-hero-title" id="esp-hero-title">${heroTitleHtml(s)}</h1>
           <span class="as-gold-rule" aria-hidden="true"></span>
           <p class="as-hero-lede">${e(s.lede)}</p>
-          ${chips ? `<ul class="esp-hero-chips" role="list">${chips}</ul>` : ""}
           <div class="as-hero-cta">
             <a class="btn-primary" href="#" ${waAttrs(config, { placement: s.primaryCta?.placement || "hero" })}>${e(s.primaryCta?.label || "Falar com um especialista")}</a>
             ${s.secondaryCta ? `<a class="as-text-link as-text-link--light" href="${e(s.secondaryCta.href)}" data-esp-scroll>${e(s.secondaryCta.label)}</a>` : ""}
           </div>
-          <div class="as-hero-chrome">
-            <span class="as-hero-counter" data-as-hero-counter>01 / ${pad2(total)}</span>
-            <div class="as-hero-progress" data-as-hero-progress role="tablist" aria-label="Fotos do hero">${dots}</div>
-          </div>
+          <div class="as-hero-progress esp-hero-progress" data-as-hero-progress role="tablist" aria-label="Fotos do hero">${dots}</div>
         </div>
       </header>`;
 }
